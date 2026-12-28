@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://raw.githubusercontent.com/svgbml/hair-fibre-practice/program/; form-action 'none'; base-uri 'none'">
+<title>Haren en Vezels Oefenen</title>
+<link rel="icon" href="data:,">
+<style>
+/* A comparison microscope: pale green instrument enamel, a dark well around the eyepiece, cobalt from the daylight filter. */
+:root { color-scheme:light dark;
+  --enamel:light-dark(#dfe6dc,#1c2420); --plate:light-dark(#f7f9f4,#26302b); --well:light-dark(#26332d,#0f1512); --well-ink:#dfe8e0; --well-line:#4d6056;
+  --ink:light-dark(#17231d,#e6ede7); --dim:light-dark(#52625a,#a5b5ab); --line:light-dark(#b4c2b6,#45534b);
+  --act:light-dark(#1c55a5,#8fb8f5); --act-ink:light-dark(#fff,#0f1d33); --wash:light-dark(#e3ecf8,#2a3a50);
+  --good:light-dark(#0b6b3a,#7bd9a2); --bad:light-dark(#b1262a,#ff9f9a); --warn:light-dark(#8a4b00,#f2bd6c);
+  --head:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; min-height:100dvh; display:flex; flex-direction:column; background:var(--enamel); color:var(--ink); font:16px/1.45 "Segoe UI",system-ui,sans-serif }
+h1, h2, h3, legend, nav button { font-family:var(--head) }
+h1, h2, h3, p { margin:0 }
+h1 { font-size:1.35rem; font-weight:600 }
+h2 { font-size:1.25rem; font-weight:600; line-height:1.2 }
+h3 { font-size:1.1rem; font-weight:600; margin:1.2rem 0 .3rem }
+a { color:var(--act) }
+button, select, input[type=text], input[type=number] { font:inherit; min-height:44px; padding:.3rem .8rem; border:1px solid var(--dim); border-radius:6px; background:var(--plate); color:var(--ink) }
+button, select { cursor:pointer }
+button:hover:not(:disabled) { background:var(--wash); border-color:var(--act) }
+button:disabled { cursor:default; color:var(--dim) }
+.act { background:var(--act); color:var(--act-ink); border-color:var(--act); font-weight:600 }
+.act:hover:not(:disabled) { background:var(--ink); color:var(--plate) }
+.act:disabled { opacity:.5; color:var(--act-ink) }
+:focus-visible { outline:3px solid var(--act); outline-offset:2px }
+.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.push { flex:1 }
+.dim { color:var(--dim) }
+.good { color:var(--good) } .bad { color:var(--bad) } .warn { color:var(--warn) }
+.good, .bad, .warn { font-weight:600 }
+.check { display:inline-flex; gap:.5rem; align-items:center; min-height:44px; cursor:pointer }
+.check input { width:20px; height:20px; accent-color:var(--act) }
+
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.5rem 1rem; background:var(--wash) }
+#update p { flex:1 1 18rem }
+header { display:flex; flex-wrap:wrap; gap:.4rem 1.6rem; align-items:center; padding:.5rem 1rem }
+header .end { margin-left:auto; display:flex; gap:.4rem }
+nav { display:flex; gap:.3rem }
+nav button { font-size:1.05rem; background:transparent; border-color:transparent }
+nav button[aria-current=true] { background:var(--plate); border-color:var(--line); font-weight:600 }
+
+main { flex:1; display:grid; min-height:0 }
+#bench { --plate:#1a2520; --ink:var(--well-ink); --dim:#a9bbb0; --act:#8fb8f5; --act-ink:#0f1d33; --wash:#2c3d4c; background:var(--well); color:var(--well-ink); display:flex; flex-direction:column; min-width:0; min-height:0; color-scheme:dark }
+#eyepiece { position:relative; flex:1; min-height:0; display:grid; place-items:center; padding:.6rem }
+#field { display:block; border-radius:50%; background:#000; touch-action:none; cursor:grab; aspect-ratio:1 }
+#field.measuring { cursor:crosshair }
+.name { position:absolute; top:.6rem; max-width:26%; font-weight:600; line-height:1.25 }
+#leftName { left:.9rem } #rightName { right:.9rem; text-align:right }
+#controls { padding:.5rem .9rem .7rem; display:grid; gap:.4rem; border-top:1px solid var(--well-line) }
+.group { display:flex; flex-wrap:wrap; gap:.3rem }
+.group button[aria-pressed=true] { background:var(--act); border-color:var(--act); color:var(--act-ink); font-weight:600 }
+.zoom { display:flex; gap:.4rem }
+#polarRow { display:flex; flex-wrap:wrap; gap:.3rem .8rem; align-items:center }
+#stage { flex:1 1 8rem; min-width:6rem; min-height:44px; accent-color:var(--act) }
+#stageValue { min-width:2.6rem }
+#chart { width:100%; height:34px; display:block }
+#reading { font-weight:600; font-variant-numeric:tabular-nums }
+
+#sheet { display:flex; flex-direction:column; min-width:0; background:var(--plate); overflow-y:auto }
+.cell { padding:.8rem 1rem; border-bottom:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem }
+fieldset { border:0; margin:0; padding:0; display:flex; min-width:0 }
+legend { color:var(--dim); padding:0 0 .2rem }
+fieldset label { flex:1; position:relative; text-align:center; cursor:pointer }
+fieldset input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer }
+fieldset span { display:grid; place-content:center; min-height:44px; padding:0 .4rem; border:1px solid var(--dim); margin-left:-1px }
+fieldset input:checked + span { background:var(--act); color:var(--act-ink); border-color:var(--act) }
+fieldset input:focus-visible + span { outline:3px solid var(--act); outline-offset:2px; position:relative; z-index:1 }
+#codeForm { display:flex; gap:.5rem; align-items:center }
+#codeForm input { flex:1; min-width:0 }
+.answers { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:.4rem }
+.answers button { text-align:left }
+.answers .right { border:2px solid var(--good); color:var(--good); font-weight:600 }
+.answers .wrong { border:2px solid var(--bad); color:var(--bad); text-decoration:line-through }
+.answers.one { grid-template-columns:1fr }
+.widths { display:grid; grid-template-columns:auto minmax(4rem,1fr) auto; gap:.4rem .6rem; align-items:center }
+.widths input { width:100% }
+.features { display:grid; gap:.3rem }
+.features > div { display:grid; grid-template-columns:1fr auto; align-items:center; gap:.2rem .6rem }
+.features > div > p { grid-column:1/-1; margin-bottom:.4rem }
+.features fieldset span { padding:0 .6rem }
+#status { padding:.5rem 1rem; color:var(--warn) }
+#status:empty { display:none }
+#next { margin:.8rem 1rem 1rem }
+
+dialog { width:min(44rem,calc(100vw - 1.5rem)); max-height:88dvh; border:1px solid var(--line); border-radius:8px; background:var(--plate); color:var(--ink); padding:1.2rem 1.4rem }
+dialog::backdrop { background:rgb(10 20 15/.55) }
+dialog ul { margin:0; padding-left:1.2rem; display:grid; gap:.3rem }
+dialog form { margin-top:1.2rem }
+#results th { text-align:left; font-weight:400; padding:.15rem 1.2rem .15rem 0 }
+#results td { font-variant-numeric:tabular-nums }
+
+@media (min-width:900px) {
+  body { height:100dvh }
+  main { grid-template-columns:minmax(0,1fr) 25rem }
+  #eyepiece { container-type:size }
+  #field { width:min(100cqw,100cqh) }
+}
+@media (max-width:899px) {
+  header .end { margin-left:0 }
+  nav button { padding:.3rem .6rem }
+  #eyepiece { padding:2.6rem .4rem .4rem }
+  #field { width:min(100%,34rem) }
+  .name { max-width:46% }
+  #controls .row button { padding:.3rem .65rem }
+}
+</style>
+</head>
+<body>
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<header>
+  <h1 data-t="app"></h1>
+  <nav id="modes">
+    <button type="button" data-mode="H" data-t="modeH"></button>
+    <button type="button" data-mode="F" data-t="modeF"></button>
+    <button type="button" data-mode="V" data-t="modeV"></button>
+  </nav>
+  <div class="end">
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+  </div>
+</header>
+<main>
+  <section id="bench">
+    <div id="eyepiece">
+      <canvas id="field" tabindex="0" role="img"></canvas>
+      <span id="leftName" class="name"></span><span id="rightName" class="name"></span>
+    </div>
+    <div id="controls">
+      <div id="views" class="group" role="group"></div>
+      <div id="knownRow" class="row"><button type="button" id="knownPrev">‹</button><span id="knownName" role="status"></span><button type="button" id="knownNext">›</button></div>
+      <div id="polarRow">
+        <label for="stage" data-t="stage"></label><input type="range" id="stage" min="0" max="90" step="1"><output id="stageValue"></output>
+        <label class="check"><input type="checkbox" id="plate"><span data-t="plate"></span></label>
+        <canvas id="chart" height="34"></canvas><span class="dim" data-t="chartName"></span>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="ruler"><span data-t="ruler"></span></label>
+        <output id="reading" role="status"></output>
+        <span class="push"></span>
+        <div class="zoom"><button type="button" id="zoomOut">−</button><button type="button" id="zoomIn">+</button><button type="button" id="zoomAll" data-t="whole"></button></div>
+      </div>
+    </div>
+  </section>
+  <section id="sheet">
+    <div class="cell setup">
+      <fieldset id="levels"><legend data-t="level"></legend>
+        <label><input type="radio" name="level" value="1"><span data-t="level_1"></span></label>
+        <label><input type="radio" name="level" value="2"><span data-t="level_2"></span></label>
+        <label><input type="radio" name="level" value="3"><span data-t="level_3"></span></label>
+      </fieldset>
+      <form id="codeForm"><label for="code" data-t="code"></label><input type="text" id="code" autocomplete="off" spellcheck="false" maxlength="9"><button data-t="openCode"></button></form>
+    </div>
+    <div id="task"></div>
+    <p id="status" role="status"></p>
+    <button type="button" id="next" class="act" data-t="next"></button>
+  </section>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <h3 data-t="controlsTitle"></h3><ul id="how"></ul>
+  <h3 data-t="resultsTitle"></h3>
+  <table id="results"></table>
+  <button type="button" id="clear" data-t="clear"></button>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <h3 data-t="sourcesTitle"></h3><ul id="sources"></ul>
+  <h3><label for="theme" data-t="theme"></label></h3><select id="theme"></select>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+<script>
+'use strict';
+// Everything that differs per tool and is needed in more than one place.
+const TOOL = {
+  id: 'hair-fibre-practice',          // name of the repository; also the prefix for everything stored in the browser
+  version: '1.1.0',      // the release gets the same number, with a v in front
+  file: 'Hair-Fibre-Practice.html',      // the finished program in dist/
+  connect: [],  // addresses the tool gets data from; if empty, the browser blocks all internet once a file is open
+};
+if (typeof module !== 'undefined') module.exports = TOOL;
+</script>
+<script>
+'use strict';
+// Texts of the shared parts. The texts of the tool itself are in text.js; a text there with the same name wins.
+globalThis.KIT_TEXT = {
+  nl: {
+    other: 'English', help: 'Uitleg', close: 'Sluiten', clear: 'Leegmaken', release: 'Laat los om te openen', limitsTitle: 'Waar je op moet letten',
+    theme: 'Weergave', theme_system: 'Zoals het apparaat', theme_light: 'Licht', theme_dark: 'Donker',
+    networkTitle: 'Internet', networkSealed: 'Je bestanden blijven op je eigen computer. Zodra je een bestand opent, blokkeert de browser elke verbinding, tot je op Leegmaken klikt.',
+    networkOther: 'Het programma haalt gegevens op bij: {hosts}.', networkUpdates: 'Het gedownloade programma kijkt hoogstens één keer per dag bij GitHub of er een nieuwe versie is.', versionNow: 'Dit is versie {v}.',
+    feedbackTitle: 'Feedback', feedbackOpen: 'Feedback geven op GitHub', feedbackText: 'Opent een bericht op GitHub met alleen de naam en versie van dit programma, je browser en de taal al ingevuld. Je leest het na en verstuurt het zelf. Daarvoor heb je een GitHub-account nodig, en iedereen kan het bericht lezen.',
+    feedbackWhat: '**Wat gaat er mis, of wat mis je?**', feedbackBefore: '**Wat deed je vlak daarvoor?**', feedbackPublic: '_Iedereen kan dit lezen. Zet er geen zaakgegevens, namen of eigen bestanden in._',
+    feedbackLang: 'Nederlands', feedbackFile: 'geopend als bestand', feedbackWeb: 'geopend op een website',
+    progressOpen: 'Naar mijn voortgang', progressText: 'zet deze totalen op één pagina met die van de andere oefentools. Ze blijven in je browser.',
+    updateNew: 'Versie {v} staat klaar; je gebruikt {now}. Klik op Bijwerken en kies dit programmabestand om het te vervangen.',
+    updateInstall: 'Bijwerken', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Zoek nu', updateAuto: 'Elke dag automatisch naar updates zoeken', updatePage: 'Alle versies op GitHub',
+    updateBusy: 'Bezig met zoeken.', updateNone: 'Je hebt de nieuwste versie.', updateFail: 'Zoeken lukte niet. Controleer je internetverbinding of probeer het later opnieuw.',
+    updateSealed: 'Er is een bestand open, dus internet is geblokkeerd. Klik eerst op Leegmaken.',
+    updateSaved: 'Versie {v} staat bij je downloads. Open dat bestand; het oude kun je weggooien.', updateWriteFail: 'Vervangen lukte niet. Download versie {v} via Uitleg, Alle versies op GitHub.',
+    updateDone: 'Bijgewerkt naar versie {v}.', updateElsewhere: 'Versie {v} is opgeslagen, maar dit is nog het oude bestand. Open het nieuwe.',
+  },
+  en: {
+    other: 'Nederlands', help: 'Help', close: 'Close', clear: 'Clear', release: 'Release to open', limitsTitle: 'Keep in mind',
+    theme: 'Appearance', theme_system: 'Same as device', theme_light: 'Light', theme_dark: 'Dark',
+    networkTitle: 'Internet', networkSealed: 'Your files stay on your own computer. As soon as you open a file, the browser blocks every connection, until you click Clear.',
+    networkOther: 'The program gets data from: {hosts}.', networkUpdates: 'The downloaded program asks GitHub at most once a day whether there is a new version.', versionNow: 'This is version {v}.',
+    feedbackTitle: 'Feedback', feedbackOpen: 'Give feedback on GitHub', feedbackText: 'Opens a message on GitHub with only the name and version of this program, your browser and the language filled in. You read it and send it yourself. You need a GitHub account for that, and everyone can read the message.',
+    feedbackWhat: '**What goes wrong, or what is missing?**', feedbackBefore: '**What did you do just before that?**', feedbackPublic: '_Everyone can read this. Do not include case data, names or your own files._',
+    feedbackLang: 'English', feedbackFile: 'opened as a file', feedbackWeb: 'opened on a website',
+    progressOpen: 'To my progress', progressText: 'puts these totals on one page with those of the other practice tools. They stay in your browser.',
+    updateNew: 'Version {v} is ready; you are using {now}. Click Update and choose this program file to replace it.',
+    updateInstall: 'Update', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Check now', updateAuto: 'Check for updates automatically every day', updatePage: 'All versions on GitHub',
+    updateBusy: 'Checking.', updateNone: 'You have the latest version.', updateFail: 'Checking failed. Check your internet connection or try again later.',
+    updateSealed: 'A file is open, so internet is blocked. Click Clear first.',
+    updateSaved: 'Version {v} is in your downloads. Open that file; you can delete the old one.', updateWriteFail: 'Replacing failed. Download version {v} through Help, All versions on GitHub.',
+    updateDone: 'Updated to version {v}.', updateElsewhere: 'Version {v} is saved, but this is still the old file. Open the new one.',
+  },
+};
+</script>
+<script>
+'use strict';
+// Shared by all tools made from the starter kit: files, tables, language, theme, storage and updates.
+// Keep changes for one tool in app.js, so that this file stays the same everywhere.
+
+// ---------- without a screen (also used by test.js) ----------
+const Kit = {
+  // Reads comma, semicolon or tab separated text, with quotes, into rows of cells.
+  parseCsv(text) {
+    text = text.replace(/^\uFEFF/, '');
+    const first = text.split(/\r?\n/, 1)[0].replace(/"[^"]*"/g, '');
+    const sep = [';', '\t', ','].map((s) => [first.split(s).length, s]).sort((a, b) => b[0] - a[0])[0][1];
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    const endRow = () => { row.push(cell); if (row.length > 1 || row[0].trim()) rows.push(row); row = []; cell = ''; };
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c !== '"') cell += c;
+        else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else if (c === '"' && cell === '') quoted = true;
+      else if (c === sep) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; endRow(); }
+      else cell += c;
+    }
+    if (cell || row.length) endRow();
+    return rows;
+  },
+  // Dutch Excel expects a semicolon and a decimal comma. Text that Excel would run as a formula gets an apostrophe.
+  toCsv(rows, lang) {
+    const nl = lang === 'nl', sep = nl ? ';' : ',';
+    const cell = (v) => {
+      if (typeof v === 'number') return nl ? String(v).replace('.', ',') : String(v);
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s) && Kit.number(s) === null) s = `'${s}`;
+      return /[";,\t\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+    };
+    return '\uFEFF' + rows.map((r) => r.map(cell).join(sep)).join('\r\n') + '\r\n';
+  },
+  // '1.234,5', '1,234.5', '12,4' and '1e-3' become numbers; anything else becomes null.
+  // One separator is read as the decimal sign, so '1.234' is 1.234.
+  number(s) {
+    s = String(s).trim().replace(/[\s\u00a0\u202f]/g, '');
+    if (/^[+-]?\d{1,3}(\.\d{3})+,\d+$/.test(s) || /^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replaceAll('.', '').replace(',', '.');
+    else if (/^[+-]?\d{1,3}(,\d{3})+\.\d+$/.test(s) || /^[+-]?\d{1,3}(,\d{3}){2,}$/.test(s)) s = s.replaceAll(',', '');
+    else s = s.replace(',', '.');
+    return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+  },
+  isNewer(a, b) { // is version a newer than version b?
+    const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+    const i = x.findIndex((n, k) => n !== y[k]);
+    return i >= 0 && x[i] > y[i];
+  },
+};
+globalThis.Kit = Kit;
+
+if (typeof document !== 'undefined') {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+  // ---------- storage ----------
+  // All tools on svgbml.github.io share one storage, so every key starts with the name of the tool.
+  const recall = (key, fallback = null) => { try { return JSON.parse(localStorage.getItem(`${TOOL.id}:${key}`)) ?? fallback; } catch { return fallback; } };
+  const remember = (key, value) => { try { localStorage.setItem(`${TOOL.id}:${key}`, JSON.stringify(value)); return true; } catch { return false; } };
+
+  // ---------- language and theme ----------
+  let lang = recall('lang') || (navigator.language.startsWith('nl') ? 'nl' : 'en');
+  const all = (key) => TEXT[lang][key] ?? KIT_TEXT[lang][key];
+  const t = (key, vars = {}) => all(key).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+  const num = (n, digits = 2) => (n === null ? '' : n.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB', { maximumFractionDigits: digits }));
+  const themes = ['system', 'light', 'dark'];
+  let theme = recall('theme', 'system');
+  function setTheme() {
+    if (theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+    $('theme').value = theme;
+  }
+  function renderText() {
+    document.documentElement.lang = lang;
+    document.title = t('app');
+    document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
+    $('lang').textContent = t('other');
+    $('lang').lang = lang === 'nl' ? 'en' : 'nl';
+    $('limits').replaceChildren(...all('limits').map((x) => el('li', {}, x)));
+    $('network').textContent = [TOOL.connect.length ? t('networkOther', { hosts: TOOL.connect.map((u) => new URL(u).host).join(', ') }) : t('networkSealed'), t('networkUpdates'), t('versionNow', { v: TOOL.version })].join(' ');
+    $('theme').replaceChildren(...themes.map((x) => el('option', { value: x }, t('theme_' + x))));
+    setTheme();
+    renderFeedback();
+    renderUpdate();
+    render(); // in app.js
+  }
+
+  // ---------- files ----------
+  function download(name, content, type = 'text/csv') {
+    const a = el('a', { href: URL.createObjectURL(new Blob([content], { type })), download: name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  // UTF-8, or the older Windows encoding that Excel and many instruments still write.
+  async function readText(file) {
+    const bytes = await file.arrayBuffer();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return new TextDecoder('windows-1252').decode(bytes); }
+  }
+  // Calls open(files) for the file button and for files dropped anywhere in the window.
+  function onFiles(open) {
+    let depth = 0;
+    const hint = (on) => { $('hint').hidden = !on; };
+    const hasFiles = (e) => e.dataTransfer?.types.includes('Files');
+    $('files').onchange = async (e) => { const list = [...e.target.files]; e.target.value = ''; if (list.length) { seal(); await open(list); } };
+    addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; hint(true); });
+    addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; hint(false); } });
+    addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+    addEventListener('drop', async (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; hint(false); const list = [...e.dataTransfer.files]; if (list.length) { seal(); await open(list); } });
+  }
+
+  // ---------- feedback ----------
+  // Fills in a new issue on GitHub. The person sees it there and sends it. Nothing from the person's files, answers or
+  // screen may go in here: only the name and version of the tool, the browser and the language.
+  function browserName(ua = navigator.userAgent) {
+    const [, name, v] = [['Edge', /Edg\w*\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]]
+      .map(([n, re]) => [re.test(ua), n, ua.match(re)?.[1]]).find(([ok]) => ok) ?? [];
+    const on = [['Android', /Android/], ['iPhone/iPad', /iPhone|iPad/], ['Windows', /Windows/], ['macOS', /Macintosh/], ['Linux', /Linux|CrOS/]].find(([, re]) => re.test(ua))?.[0];
+    return [name ? `${name} ${v}` : '?', on].filter(Boolean).join(', ');
+  }
+  function feedbackUrl() {
+    const facts = [`${TOOL.id} ${TOOL.version}`, browserName(), t('feedbackLang'), t(location.protocol === 'file:' ? 'feedbackFile' : 'feedbackWeb')];
+    const body = `${t('feedbackWhat')}\n\n\n\n${t('feedbackBefore')}\n\n\n\n${t('feedbackPublic')}\n\n---\n${facts.join('\n')}\n`;
+    return `https://github.com/svgbml/${TOOL.id}/issues/new?body=${encodeURIComponent(body)}`;
+  }
+  const feedbackBox = el('div', { id: 'feedback' }); // the kit makes this itself, so index.html needs nothing for it
+  function renderFeedback() {
+    feedbackBox.replaceChildren(el('h3', {}, t('feedbackTitle')), el('p', {}, t('feedbackText')),
+      el('p', {}, el('a', { href: feedbackUrl(), target: '_blank', rel: 'noreferrer' }, t('feedbackOpen'))));
+    if (!feedbackBox.isConnected) $('updates').before(feedbackBox);
+  }
+
+  // ---------- progress of practice tools ----------
+  // Puts a link after an element that opens the page with the results of all practice tools.
+  // parts: [[name nl, name en, right, total], ...] in whole numbers, counted since the results were last cleared.
+  // points: the numbers are points instead of questions. Call it each time the results are drawn; without results it hides.
+  // Leave out a total whose parts are in the list too, or answers count twice. The part after # is not sent to a server.
+  const bothNames = (key) => [TEXT.nl[key], TEXT.en[key]];
+  const progressBox = el('p', { id: 'progressLink' });
+  function showProgress(after, parts, points = false) {
+    const p = parts.filter((x) => x[3] > 0);
+    const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ v: 1, t: TOOL.id, k: points ? 'p' : 'n', p }))));
+    const href = `https://svgbml.github.io/#voortgang=${code.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+    progressBox.replaceChildren(el('a', { href, target: '_blank', rel: 'noreferrer' }, t('progressOpen')), ` ${t('progressText')}`);
+    progressBox.hidden = !p.length;
+    if (!progressBox.isConnected) after.after(progressBox);
+  }
+
+  // ---------- updates ----------
+  // The release workflow puts the newest program and latest.json on the branch "program".
+  // Only for the downloaded file: a page on the web is always the newest version.
+  const canUpdate = location.protocol === 'file:';
+  const source = `https://raw.githubusercontent.com/svgbml/${TOOL.id}/program/`;
+  const releases = `https://github.com/svgbml/${TOOL.id}/releases/latest`;
+  let updateState = null, newest = null, later = false, sealed = false; // newest: { version, bytes }, downloaded and checked
+  const get = async (name) => {
+    const r = await fetch(source + name, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(r.status);
+    return r;
+  };
+  function renderUpdate() {
+    const vars = { v: newest?.version, now: TOOL.version };
+    $('update').hidden = !newest || later;
+    $('updateText').textContent = newest ? t(updateState === 'updateSaved' || updateState === 'updateWriteFail' ? updateState : 'updateNew', vars) : '';
+    $('updates').hidden = !canUpdate;
+    $('updateAuto').checked = recall('auto', true);
+    $('updateCheck').disabled = sealed || updateState === 'updateBusy';
+    $('updatePage').href = releases;
+    $('updateState').textContent = sealed && !newest ? t('updateSealed') : updateState ? t(updateState, vars) : '';
+  }
+  async function checkUpdate() {
+    updateState = 'updateBusy';
+    renderUpdate();
+    try {
+      const { version, sha256 } = await (await get('latest.json')).json();
+      if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('version');
+      remember('newest', version);
+      if (Kit.isNewer(version, TOOL.version)) {
+        const bytes = await (await get(`v${version}.html`)).arrayBuffer();
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        if (hash !== sha256) throw new Error('incomplete download');
+        newest = { version, bytes };
+        later = false;
+        updateState = 'updateNew';
+      } else updateState = 'updateNone';
+    } catch { updateState = 'updateFail'; } // offline, no release yet, or an incomplete download
+    remember('checked', Date.now());
+    renderUpdate();
+  }
+  // Chrome and Edge can replace the program itself; other browsers save the new file as a download.
+  async function installUpdate() {
+    const { version, bytes } = newest;
+    if (!globalThis.showSaveFilePicker) {
+      download(TOOL.file, bytes, 'text/html');
+      updateState = 'updateSaved';
+      return renderUpdate();
+    }
+    try {
+      const own = decodeURIComponent(location.pathname.split('/').pop()) || TOOL.file;
+      const handle = await showSaveFilePicker({ id: 'program', startIn: 'downloads', suggestedName: own, types: [{ accept: { 'text/html': ['.html'] } }] });
+      const out = await handle.createWritable();
+      await out.write(bytes);
+      await out.close();
+      remember('installed', version);
+      location.reload(); // the same file, now with the new version in it
+    } catch (e) {
+      if (e.name === 'AbortError') return; // the person closed the window
+      updateState = 'updateWriteFail';
+      renderUpdate();
+    }
+  }
+  // After this the browser refuses every connection until the page is loaded again.
+  // onFiles calls it; call it yourself when private data comes in another way, such as typing or pasting.
+  function seal() {
+    if (sealed || TOOL.connect.length) return;
+    sealed = true;
+    document.head.append(el('meta', { httpEquiv: 'Content-Security-Policy', content: "connect-src 'none'" }));
+    renderUpdate();
+  }
+
+  // ---------- start ----------
+  // app.js calls this once, after it has defined render().
+  function start() {
+    $('lang').onclick = () => { lang = lang === 'nl' ? 'en' : 'nl'; remember('lang', lang); renderText(); };
+    $('theme').onchange = () => { theme = $('theme').value; remember('theme', theme); setTheme(); };
+    $('help').onclick = () => $('about').showModal();
+    $('clear').onclick = () => location.reload(); // empties everything and allows the update check again
+    $('updateCheck').onclick = checkUpdate;
+    $('updateInstall').onclick = installUpdate;
+    $('updateLater').onclick = () => { later = true; renderUpdate(); };
+    $('updateAuto').onchange = () => remember('auto', $('updateAuto').checked);
+    renderText();
+    const installed = recall('installed'); // set just before the restart after an update
+    if (installed) {
+      remember('installed', null);
+      $('status').textContent = installed === TOOL.version ? t('updateDone', { v: installed }) : t('updateElsewhere', { v: installed });
+      if (installed !== TOOL.version) return;
+    }
+    const known = recall('newest') || TOOL.version;
+    if (canUpdate && recall('auto', true) && (Date.now() - recall('checked', 0) > 864e5 || Kit.isNewer(known, TOOL.version))) checkUpdate();
+  }
+  Object.assign(globalThis, { $, el, recall, remember, t, num, download, readText, onFiles, seal, start, showProgress, bothNames });
+  Object.defineProperty(globalThis, 'lang', { get: () => lang });
+}
+</script>
+<script>
+'use strict';
+// Draws invented hairs and fibres as seen through a microscope. No screen in here: every function returns plain RGBA pixels.
+// Sizes are in µm; ppu is the number of pixels per µm. v runs across the hair or fibre from -1 (one edge) to 1 (other edge).
+const Micro = (() => {
+  // ---------- chance and noise that are the same on every computer ----------
+  function random(text) {
+    let h = 2166136261;
+    for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const r = () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let i = 0; i < 4; i++) r();
+    r.between = (a, b) => a + (b - a) * r();
+    r.pick = (list) => list[Math.floor(r() * list.length)];
+    r.chance = (p) => r() < p;
+    return r;
+  }
+  const hash = (i, j, seed) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(seed, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+  function noise(x, y, seed) { // smooth, from -1 to 1
+    const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), w = ease(y - j);
+    const a = hash(i, j, seed), b = hash(i + 1, j, seed), c = hash(i, j + 1, seed), d = hash(i + 1, j + 1, seed);
+    return 2 * (a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w) - 1;
+  }
+  const frac = (x) => x - Math.floor(x);
+
+  // ---------- interference colours ----------
+  // Colour matching functions: the fit of Wyman, Sloan and Shirley (2013).
+  const bell = (x, m, a, b) => Math.exp(-0.5 * ((x - m) * (x < m ? a : b)) ** 2);
+  const spectrum = [];
+  for (let l = 390; l <= 710; l += 8) {
+    const X = 1.056 * bell(l, 599.8, 0.0264, 0.0323) + 0.362 * bell(l, 442, 0.0624, 0.0374) - 0.065 * bell(l, 501.1, 0.049, 0.0382);
+    const Y = 0.821 * bell(l, 568.8, 0.0213, 0.0247) + 0.286 * bell(l, 530.9, 0.0613, 0.0322), Z = 1.217 * bell(l, 437, 0.0845, 0.0278) + 0.681 * bell(l, 459, 0.0385, 0.0725);
+    spectrum.push([l, 3.2406 * X - 1.5372 * Y - 0.4986 * Z, -0.9689 * X + 1.8758 * Y + 0.0415 * Z, 0.0557 * X - 0.204 * Y + 1.057 * Z]);
+  }
+  const white = [1, 2, 3].map((k) => spectrum.reduce((s, p) => s + p[k], 0));
+  const PLATE = 530; // nm, the full-wave plate
+  // Light through polariser (0°), object (retardation nm, slow axis at angle), full-wave plate (slow axis at 45°) and analyser (90°).
+  function interference(nm, angle, plate = false) {
+    const S = Math.sin(2 * angle), C = Math.cos(2 * angle), out = [0, 0, 0];
+    for (const [l, r, g, b] of spectrum) {
+      const s1 = Math.sin((Math.PI * nm) / l), c1 = Math.cos((Math.PI * nm) / l);
+      const s2 = plate ? Math.sin((Math.PI * PLATE) / l) : 0, c2 = plate ? Math.cos((Math.PI * PLATE) / l) : 1;
+      const I = (s2 * s1 * C) ** 2 + (s2 * c1 + c2 * s1 * S) ** 2;
+      out[0] += I * r; out[1] += I * g; out[2] += I * b;
+    }
+    return out.map((x, k) => clamp(x / white[k]));
+  }
+  const srgb = (x) => 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
+  const LOW = -600, STEP = 6, SIZE = 1700;
+  function table(angle, plate) { const t = new Float32Array(SIZE * 3); for (let i = 0; i < SIZE; i++) t.set(interference(LOW + i * STEP, angle, plate), i * 3); return t; }
+  // The chart to read a retardation from: colours from 0 to `max` nm.
+  const chart = (n, max) => Array.from({ length: n }, (_, i) => interference((i * max) / (n - 1), Math.PI / 4).map(srgb));
+
+  // ---------- cross-sections ----------
+  const SHAPES = {
+    round: () => 1, oval: (a) => 0.72 / Math.hypot(0.72 * Math.cos(a), Math.sin(a)), flat: (a) => 0.5 / Math.hypot(0.5 * Math.cos(a), Math.sin(a)),
+    triangle: (a) => 1 + 0.15 * Math.cos(3 * a), trilobal: (a) => 1 + 0.4 * Math.cos(3 * a), dogbone: (a) => 0.7 + 0.31 * Math.cos(2 * a),
+    bean: (a) => 0.8 + 0.2 * Math.cos(2 * a) - 0.2 * Math.sin(a), serrated: (a) => 1 + 0.08 * Math.cos(9 * a) + 0.07 * Math.cos(5 * a + 1),
+    ribbon: (a) => (0.36 / Math.hypot(0.36 * Math.cos(a), Math.sin(a))) * (1 - 0.18 * Math.max(0, Math.sin(a))),
+    polygon: (a) => 0.35 + (0.65 * Math.cos(Math.PI / 5)) / Math.cos((((a % (0.4 * Math.PI)) + 0.4 * Math.PI) % (0.4 * Math.PI)) - Math.PI / 5),
+  };
+  // Outline with a width of 2, so that it can be multiplied by half the diameter; turn is how the fibre lies on the slide.
+  // In a cross-section the piece can be turned (seen) without changing its size.
+  function outline(shape, turn = 0, seen = turn) {
+    const at = (by) => Array.from({ length: 180 }, (_, i) => { const a = (i * Math.PI) / 90, r = SHAPES[shape](a); return [r * Math.cos(a + by), r * Math.sin(a + by)]; });
+    const x = at(turn).map((q) => q[0]), lo = Math.min(...x), hi = Math.max(...x), k = 2 / (hi - lo), off = seen === turn ? (lo + hi) / 2 : 0;
+    return at(seen).map(([a, b]) => [(a - off) * k, b * k]);
+  }
+  // Thickness of the outline at each v, in halves of the diameter.
+  const BINS = 64;
+  function thickness(shape, turn) {
+    const p = outline(shape, turn), out = new Float32Array(BINS + 1);
+    for (let i = 0; i <= BINS; i++) {
+      const v = clamp((2 * i) / BINS - 1, -0.995, 0.995), y = [];
+      p.forEach((a, n) => { const b = p[(n + 1) % p.length]; if ((a[0] <= v) !== (b[0] <= v)) y.push(a[1] + ((v - a[0]) / (b[0] - a[0])) * (b[1] - a[1])); });
+      y.sort((a, b) => a - b);
+      for (let n = 0; n + 1 < y.length; n += 2) out[i] += y[n + 1] - y[n];
+    }
+    return out;
+  }
+  const STRIAE = { trilobal: [-0.28, 0.3], dogbone: [-0.22, 0.22], bean: [0.1], serrated: [-0.74, -0.42, -0.08, 0.27, 0.52, 0.8] };
+
+  // ---------- one hair or fibre, unrolled: rows across, columns along ----------
+  // neutral: dark whatever the colour (air, specks, lines); pigment: multiplied by the tone.
+  function strip(f, ppu, length) {
+    const nv = Math.max(24, Math.round(f.d * ppu)), ns = Math.ceil(length), neutral = new Float32Array(ns * nv), pigment = new Float32Array(ns * nv);
+    const rnd = random(`strip ${f.seed}`), seed = f.n, r = f.d / 2;
+    const splat = (to, s, v, a, b, amount, solid = false) => { // an ellipse of a by b µm at s (µm) and v
+      const cx = s * ppu, cy = ((v + 1) / 2) * nv, A = Math.max(a * ppu, 0.7), B = Math.max(b * ppu, 0.7), k = Math.min(1, (a * ppu) / 0.7) * Math.min(1, (b * ppu) / 0.7), R = solid ? 1.2 : 2.2;
+      for (let y = Math.max(0, Math.floor(cy - R * B)); y <= Math.min(nv - 1, cy + R * B); y++) for (let x = Math.max(0, Math.floor(cx - R * A)); x <= Math.min(ns - 1, cx + R * A); x++) {
+        const q = ((x - cx) / A) ** 2 + ((y - cy) / B) ** 2;
+        to[y * ns + x] += amount * k * (solid ? clamp((1.15 - q) * 4) : Math.exp(-q));
+      }
+    };
+    const area = (length / ppu) * f.d;
+    if (f.kind === 'hair') {
+      const { type, index, cover } = f.medulla, inner = 1 - f.cuticle / r;
+      if (type !== 'none') for (let y = 0; y < nv; y++) {
+        const v = (2 * (y + 0.5)) / nv - 1;
+        if (Math.abs(v) > index * 1.25 + 0.02) continue;
+        for (let x = 0; x < ns; x++) neutral[y * ns + x] = medulla(type, index, cover, x / ppu, v, f.d, seed);
+      }
+      const p = f.pigment, count = Math.min(9000, Math.round(area * p.density * (0.09 / Math.max(p.size, 0.35) ** 1.3)));
+      const place = () => { for (;;) { const v = rnd.between(-inner, inner), a = Math.abs(v) / inner, w = { even: 1, cuticle: 0.06 + a ** 3, medulla: (1 - a) ** 1.6 }[p.spread] ?? 1; if (rnd() < w) return v; } };
+      if (p.spread === 'clumped') for (let i = 0; i < count / 14; i++) { const s = rnd() * length / ppu, v = place(); for (let k = 0; k < 14; k++) splat(pigment, s + rnd.between(-2.6, 2.6), clamp(v + rnd.between(-1.3, 1.3) / r, -inner, inner), p.size, p.size * 0.6, 0.75); }
+      else for (let i = 0; i < count; i++) splat(pigment, rnd() * length / ppu, place(), p.size * 1.5, p.size * 0.6, 0.75);
+      for (let i = Math.round((area / 9000) * f.ovoid); i > 0; i--) splat(neutral, rnd() * length / ppu, place(), rnd.between(2, 3.4), rnd.between(1.5, 2.2), 1.5, true);
+      for (let i = Math.round((area / 9000) * f.fusi); i > 0; i--) splat(neutral, rnd() * length / ppu, place(), rnd.between(3.5, 7), 0.55, 0.8);
+    } else {
+      for (let i = Math.round(area * 0.2 * f.delustre); i > 0; i--) splat(neutral, rnd() * length / ppu, rnd.between(-0.95, 0.95), 0.42, 0.36, 1.1);
+      const line = (at, amount, wide) => { for (let y = 0; y < nv; y++) { const v = (2 * (y + 0.5)) / nv - 1; for (let x = 0; x < ns; x++) { const c = at(x / ppu); if (c !== null) neutral[y * ns + x] += amount * Math.exp(-((((v - c) * r) / wide) ** 2)); } } };
+      for (const v of STRIAE[f.section] ?? []) line((s) => v + 0.02 * noise(s / 60, v * 9, seed), 0.32, 0.55);
+      if (f.type === 'cotton') for (const v of [-0.3, 0.3]) line((s) => v + 0.07 * noise(s / 14, v * 9, seed), 0.3, 0.7);
+      if (f.type === 'flax') {
+        for (const v of [-0.07, 0.07]) line((s) => v + 0.02 * noise(s / 30, 1, seed), 0.35, 0.4);
+        for (let s = rnd.between(5, 25); s < length / ppu; s += rnd.between(16, 48)) { // dislocations: X, I or V marks across the fibre
+          const tilt = rnd.pick([[0], [0.5, -0.5], [0.45], [-0.45]]);
+          for (const t of tilt) for (let k = -20; k <= 20; k++) splat(neutral, s + (t * k * r) / 20, k / 20.5, 0.55, 0.45, 0.4);
+        }
+      }
+      if (f.type === 'wool') for (let y = 0; y < nv; y++) { const v = (2 * (y + 0.5)) / nv - 1; for (let x = 0; x < ns; x++) { const q = frac(scale('imbricate', f.scales, x / ppu, v, f.d, seed)); neutral[y * ns + x] += 0.38 * Math.exp(-(((q * f.scales) / 0.8) ** 2)); } }
+    }
+    return { neutral, pigment, ns, nv };
+  }
+  function medulla(type, index, cover, s, v, d, seed) {
+    const w = index * d, a = Math.abs(v) / index, rough = 1 + 0.1 * noise(s / (w * 0.6 + 2), v > 0 ? 7 : 3, seed), inside = clamp((rough - a) * w * 0.45);
+    if (!inside) return 0;
+    if (type === 'amorphous') {
+      const period = d * 1.6, tip = cover >= 1 ? 1 : (cover / 2 - Math.abs(frac(s / period + 0.22 * noise(s / period / 1.7, 1, seed) + hash(seed, 1, 1)) - 0.5)) * period; // µm from the end of a piece
+      const taper = cover >= 1 ? 1 : clamp((rough * Math.sqrt(clamp(tip / (w * 0.8))) - a) * w * 0.45);
+      return inside * taper * (1.25 + 0.55 * noise(s / 2.6 + v * d * 0.13, (v * d) / 3 - s * 0.17, seed));
+    }
+    if (type === 'vacuole') return inside * (0.95 + 0.9 * clamp(1.6 * noise(s / (d * 0.09) + v * 5, v * 6 - s / (d * 0.12), seed) + 1.1 * noise(s / (d * 0.05) - v * 8, v * 8 + s / (d * 0.07), seed + 1) + 0.3));
+    if (type === 'lattice') { // round cells packed like a honeycomb: dark walls, lighter cells
+      const c = d / 10, y = (v * d) / 2 / (c * 0.866), j = Math.round(y);
+      let near = 9, next = 9;
+      for (let k = j - 1; k <= j + 1; k++) { const x = s / c - (k & 1) / 2, i = Math.round(x); for (const m of [i - 1, i, i + 1]) { const q = Math.hypot(x - m + 0.16 * (hash(m, k, seed) - 0.5), (y - k) * 0.866 + 0.16 * (hash(k, m, seed) - 0.5)); if (q < near) { next = near; near = q; } else if (q < next) next = q; } }
+      return inside * (0.35 + 1.1 * clamp(1 - (next - near) * 4.5));
+    }
+    const rows = type === 'ladder1' ? 1 : 4, pitch = rows === 1 ? w * 0.62 : (w / rows) * 0.95, at = ((v / index + 1) / 2) * rows, row = clamp(Math.floor(at), 0, rows - 1);
+    const x = frac(s / pitch + (row & 1) / 2 + 0.08 * noise(s / pitch, row, seed)), y = at - row, edge = Math.max(Math.abs(x - 0.5) * pitch, rows > 1 ? (Math.abs(y - 0.5) * w) / rows : 0) - (rows > 1 ? (pitch / 2) * 0.8 : pitch * 0.33);
+    return inside * (0.18 + 1.35 * clamp(0.5 - edge * 1.4));
+  }
+  // The scales: a number that goes up by one at every scale edge.
+  function scale(type, space, s, v, d, seed) {
+    const across = (Math.asin(clamp(v, -1, 1)) * d) / 2; // µm along the curved surface
+    if (type === 'coronal') return s / space + 0.1 * Math.sin((across / space) * 9) + 0.12 * noise(across / 9, s / 40, seed);
+    if (type === 'spinous') { const w = space * 0.62, row = s / space, k = Math.floor(across / w); return row + 0.5 * (k & 1) + 0.55 * (1 - 2 * Math.abs(frac(across / w) - 0.5)) + 0.06 * noise(across / 5, s / 9, seed); }
+    return s / space + 0.75 * noise(across / (space * 1.4), s / (space * 3), seed) + 0.22 * noise(across / (space * 0.45), s / (space * 2), seed + 3);
+  }
+
+  // ---------- a picture ----------
+  const blank = (w, h) => ({ w, h, rgb: new Float32Array(w * h * 3) });
+  function finish({ w, h, rgb }, { level = 1, seed = 1, focus = 0, dark = false }) {
+    const soft = [0.12, 0.2, 0.28][level - 1] * (focus ? 1.7 : 1), out = new Uint8ClampedArray(w * h * 4);
+    if (soft) for (let pass = 0; pass < (focus ? 7 : level); pass++) for (const step of [3, 3 * w]) { // light blur, first along rows and then along columns
+      const old = rgb.slice();
+      for (let i = step; i < rgb.length - step; i++) rgb[i] = old[i] * (1 - 2 * soft) + soft * (old[i - step] + old[i + step]);
+    }
+    const grain = [0.008, 0.013, 0.02][level - 1] * (dark ? 0.5 : 1);
+    for (let i = 0, k = 0; i < rgb.length; i += 3, k += 4) { const g = grain * (hash(k, 5, seed) - 0.5) * 2; for (let c = 0; c < 3; c++) out[k + c] = srgb(clamp(rgb[i + c] + g)); out[k + 3] = 255; }
+    return { w, h, data: out };
+  }
+  const LAMP = [0.9, 0.89, 0.83];
+  // How the hair or fibre lies: half the diameter (µm) and the bend at place s.
+  function radius(f, s) {
+    let r = (f.d / 2) * (1 + f.vary * noise(s / (f.d * 1.5), 2, f.n));
+    if (f.type === 'cotton') { const turn = s / (f.d * 1.5) + 1.5 * noise(s / (f.d * 6), 4, f.n); r *= 0.42 + 0.58 * Math.abs(Math.cos(turn)); }
+    return r;
+  }
+  function root(f, s, end) { // the shape near the root: [half diameter as a share, does the hair still go on]; the end is at `end`
+    const x = (end - s) / f.d; // distance to the end, in diameters
+    if (x < 0) return 0;
+    const cap = (long) => Math.sqrt(1 - (1 - clamp(x / long)) ** 2), hill = (at, wide) => Math.exp(-(((x - at) / wide) ** 2));
+    return { telogen: () => (1 + 0.42 * hill(0.6, 0.5)) * cap(0.65), anagen: () => (1 + 0.3 * hill(0.2, 0.7)) * clamp(0.75 + x), catagen: () => (1 + 0.16 * hill(1.1, 0.5)) * cap(1.1),
+      cat: () => (0.55 + 0.45 * ease(clamp(x / 1.8))) * cap(0.5), dog: () => (1 + 0.75 * hill(0.85, 0.42)) * clamp(x / 0.75) ** 0.8, deer: () => 0.2 + 0.8 * ease(clamp((x - 0.32) / 1.5)) + (x < 0.45 ? 0.2 * Math.sin((Math.PI * x) / 0.45) - 0.2 * (1 - cap(0.12)) : 0), cattle: () => (0.72 + 0.28 * ease(clamp(x / 1.8))) * cap(1) }[f.root]();
+  }
+  // view: 'light' (transmitted light), 'polar' (crossed polars), 'uv' (fluorescence), 'cast' (print of the scales) or 'root'.
+  function picture(f, view, { w, h, ppu, level = 1, angle = 0, plate = false, poor = false }) {
+    const pic = blank(w, h), { rgb } = pic, ca = Math.cos(angle), sa = Math.sin(angle), half = Math.hypot(w, h) / 2 + 4, seed = f.n;
+    const dark = view === 'polar' || view === 'uv', cast = view === 'cast', atRoot = view === 'root';
+    const st = cast ? null : strip(f, ppu, 2 * half), T = f.kind === 'fibre' && thickness(f.section, f.turn);
+    const lut = view === 'polar' && [-1, 0, 1].map((k) => table(angle + k * f.spiral, plate)), empty = view === 'polar' && interference(0, angle, plate);
+    const base = cast ? [0.56, 0.55, 0.5] : view === 'polar' ? empty.map((x) => x + 0.004) : view === 'uv' ? [0.004, 0.006, 0.02] : LAMP;
+    const end = atRoot ? half / ppu + (0.23 * w) / ppu : 1e9, stub = poor ? (0.16 * w) / ppu : 1e9; // poor: only a short piece is left
+    const R = [], bend = [], fray = f.root === 'cat';
+    for (let i = 0; i <= 2 * half; i++) {
+      const s = i / ppu;
+      bend.push(ppu * f.bend * f.d * noise((s - half / ppu) / (f.d * 7) + 0.5, 6, seed));
+      R.push(ppu * radius(f, s) * (atRoot ? root(f, s, end) : 1) * (cast || view === 'light' ? (f.scales?.type === 'spinous' ? 1 + 0.045 * (frac(s / f.scales.space) - 0.5) : 1) : 1));
+    }
+    const mid = bend[Math.floor(half)];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + 0.5 - w / 2, py = -(y + 0.5 - h / 2), along = px * ca + py * sa, i = Math.floor(along + half), at = (y * w + x) * 3;
+      const lamp = dark ? 1 : 1 - 0.1 * ((px * px + py * py) / (h * h / 4)) * 0.6 + 0.012 * noise(x / 90, y / 90, seed + 9);
+      let c0 = base[0] * lamp, c1 = base[1] * lamp, c2 = base[2] * lamp;
+      const t = -(-px * sa + py * ca) - (bend[i] - mid), r = R[i], s = (along + half) / ppu;
+      let gone = 0;
+      if (Math.abs(along / ppu + noise(t / 6, 3, seed) * 3) > stub) gone = 1;
+      if (atRoot && !gone && (f.root === 'anagen' || f.root === 'catagen')) { // soft tissue around or behind the root
+        const e = (end - s) / f.d, wide = f.root === 'anagen' ? ppu * f.d * (e > 2.6 ? 0 : 0.86 * Math.sqrt(clamp(2.6 - e)) * clamp(1.05 + e * 2.2)) : ppu * f.d * (e > 0.7 || e < -0.75 ? 0 : 0.3 * Math.sqrt(clamp((e + 0.75) / 0.4)));
+        const q = Math.abs(t) / (wide * (1 + 0.12 * noise(s / 7, t > 0 ? 1 : 2, seed)) + 0.01);
+        if (q < 1) { const k = (Math.abs(t) < r ? 0.35 : 1) * clamp((2.6 - e) * 0.9) * (0.2 + 0.18 * noise(s / 4, t / 9, seed) + 0.35 * Math.exp(-((((1 - q) * wide) / 3) ** 2))); c0 *= Math.exp(-0.5 * k); c1 *= Math.exp(-0.75 * k); c2 *= Math.exp(-1.05 * k); }
+      }
+      if (gone || r < 0.6) { rgb[at] = c0; rgb[at + 1] = c1; rgb[at + 2] = c2; continue; }
+      const v = t / r, a = Math.abs(v), depth = (1 - a) * r; // depth: pixels inside the edge
+      if (fray && atRoot && end - s < 0.8 * f.d && frac(v * 2.6 + 0.3 * noise(s / 9, 1, seed)) < 0.55 * (1 - (end - s) / (0.8 * f.d))) { rgb[at] = c0; rgb[at + 1] = c1; rgb[at + 2] = c2; continue; }
+      if (depth < -3 * ppu ** 0.5) { rgb[at] = c0; rgb[at + 1] = c1; rgb[at + 2] = c2; continue; }
+      if (cast) {
+        if (a < 1) {
+          const q = scale(f.scales.type, f.scales.space, s, v, f.d, seed), q2 = scale(f.scales.type, f.scales.space, s + 0.5 / ppu, v, f.d, seed), fq = frac(q);
+          const edge = Math.floor(q) !== Math.floor(q2) ? 1 : 0, near = Math.exp(-fq * f.scales.space * 0.8), light = 1.12 - 0.3 * fq - 0.75 * near - 0.2 * edge + 0.16 * v - 0.4 * a ** 6 + 0.05 * noise(s / 1.5, v * 20, seed);
+          c0 = 0.62 * light; c1 = 0.61 * light; c2 = 0.56 * light;
+        } else { const k = 1 - 0.35 * Math.exp(depth / 3); c0 *= k; c1 *= k; c2 *= k; }
+        rgb[at] = c0; rgb[at + 1] = c1; rgb[at + 2] = c2; continue;
+      }
+      const inside = clamp(depth + 0.5), rim = Math.exp(-((depth / (0.55 * ppu + 0.7)) ** 2));
+      const cell = clamp(Math.floor(((v + 1) / 2) * st.nv), 0, st.nv - 1) * st.ns + clamp(i, 0, st.ns - 1);
+      let neutral = st.neutral[cell], pigment = st.pigment[cell], thick = Math.sqrt(Math.max(0, 1 - v * v)), tone = f.tone, base2 = f.stain;
+      if (f.kind === 'hair') {
+        const e = atRoot ? (end - s) / f.d : 9;
+        if (atRoot) { // most mature roots have little pigment and no medulla
+          const keep = f.root === 'anagen' ? 1 : clamp((e - 0.7) / 1.1), core = f.root === 'cattle' || f.root === 'dog' || f.root === 'deer' ? clamp(e - 0.25) : f.root === 'anagen' ? clamp(e - 0.6) : clamp((e - 1.3) / 0.6);
+          pigment *= f.root === 'dog' ? 1 : keep; neutral *= core;
+        }
+        const shell = clamp((1 - (f.cuticle * 2) / f.d - a) * r * 0.7); // 0 in the cuticle, 1 in the cortex
+        pigment = shell * (pigment + f.pigment.density * (0.55 * thick + 0.12));
+        neutral = neutral * shell + 0.28 * Math.exp(-((((1 - a) * r - f.cuticle * ppu) / (0.5 * ppu + 0.4)) ** 2));
+      } else thick = T[Math.round(((clamp(v, -1, 1) + 1) / 2) * BINS)] / 2;
+      if (view === 'light' || atRoot) {
+        const flat = neutral + (0.95 * rim), lens = 1 + 0.05 * (1 - a * a) - 0.1 * a ** 4;
+        for (let c = 0; c < 3; c++) {
+          const od = pigment * tone[c] + base2[c] * thick + flat, bg = c === 0 ? c0 : c === 1 ? c1 : c2;
+          rgb[at + c] = bg * (depth < 0 ? Math.exp(-0.95 * rim) : 1 - inside + inside * lens * Math.exp(-od));
+        }
+      } else if (view === 'polar') {
+        const nm = f.dn * thick * (f.type === 'cotton' ? f.d : (2 * r) / ppu) * 1000, k = clamp((nm - LOW) / STEP, 0, SIZE - 2), n0 = Math.floor(k), mix = k - n0, side = f.spiral ? 1 + noise(s / 5, v * 2, seed) : 1, L0 = lut[Math.min(1, Math.floor(side))], L1 = lut[Math.min(1, Math.floor(side)) + 1], m = side - Math.min(1, Math.floor(side));
+        for (let c = 0; c < 3; c++) {
+          const lit = (1 - m) * (L0[n0 * 3 + c] * (1 - mix) + L0[n0 * 3 + 3 + c] * mix) + m * (L1[n0 * 3 + c] * (1 - mix) + L1[n0 * 3 + 3 + c] * mix);
+          rgb[at + c] = base[c] * (1 - inside) + inside * (lit * Math.exp(-base2[c] * thick - 0.45 * neutral) + 0.05 * Math.min(1, neutral) + 0.05 * rim);
+        }
+      } else for (let c = 0; c < 3; c++) rgb[at + c] = base[c] + inside * (f.glow[c] * (0.25 + 0.75 * thick) * Math.exp(-0.3 * neutral) + 0.035 * rim);
+    }
+    if (!cast) dirt(pic, random(`dirt ${f.seed}`), (poor ? 26 : [2, 7, 13][level - 1]), ppu, dark);
+    return finish(pic, { level: poor ? 3 : level, seed, focus: poor ? 1 : 0, dark });
+  }
+  function dirt({ w, h, rgb }, rnd, count, ppu, dark) {
+    for (let n = 0; n < count; n++) {
+      const cx = rnd() * w, cy = rnd() * h, r = rnd.between(0.8, 3.4) * Math.min(ppu, 3), bubble = rnd.chance(0.15), stretch = rnd.between(0.6, 1.6), R = bubble ? r * 2.6 : r;
+      if (dark && bubble) continue;
+      for (let y = Math.max(0, Math.floor(cy - R * 1.7)); y < Math.min(h, cy + R * 1.7); y++) for (let x = Math.max(0, Math.floor(cx - R * 1.7)); x < Math.min(w, cx + R * 1.7); x++) {
+        const q = Math.hypot((x - cx) * (bubble ? 1 : stretch), y - cy) / R, i = (y * w + x) * 3;
+        const k = bubble ? 1 - 0.85 * Math.exp(-(((q - 0.85) / 0.17) ** 2)) : 1 - 0.7 * clamp((1 - q + 0.35 * noise(x / 3, y / 3, n)) * 3);
+        for (let c = 0; c < 3; c++) rgb[i + c] = dark ? rgb[i + c] + 0.12 * (1 - k) : rgb[i + c] * k;
+      }
+    }
+  }
+  // Cross-sections: a few cut fibres of the same kind, or one hair, seen end-on.
+  function section(list, { w, h, ppu, level = 1 }) {
+    const pic = blank(w, h), { rgb } = pic, seed = list[0].f.n;
+    for (let i = 0; i < rgb.length; i++) rgb[i] = LAMP[i % 3] * (1 + 0.012 * noise((i / 3 % w) / 90, i / 3 / w / 90, seed));
+    for (const { f, x: cx, y: cy, turn } of list) {
+      const R = (f.d / 2) * ppu, p = outline(f.section, f.turn, turn), far = p.map(([a, b]) => [Math.atan2(b, a), Math.hypot(a, b)]).sort((a, b) => a[0] - b[0]), edge = (a) => { let k = far.findIndex((q) => q[0] > a); if (k <= 0) k = 0; const u = far[(k + 179) % 180], z = far[k], span = (z[0] - u[0] + 7 * Math.PI) % (2 * Math.PI) - Math.PI || 1e-6, m = clamp(((a - u[0] + 7 * Math.PI) % (2 * Math.PI) - Math.PI) / span); return u[1] + (z[1] - u[1]) * m; };
+      const max = Math.max(...far.map((q) => q[1])) * R + 4, polar = Array.from({ length: 721 }, (_, k) => edge(-Math.PI + (k * Math.PI) / 360) * R);
+      const dots = new Float32Array(w * h), rnd = random(`section ${f.seed}`);
+      const dot = (u, a, size, amount) => { const e = polar[Math.round(((a + Math.PI) / Math.PI) * 360)] * u, X = cx + Math.cos(a) * e, Y = cy + Math.sin(a) * e, q = Math.max(size * ppu, 0.8); for (let y = Math.max(0, Math.floor(Y - 2 * q)); y <= Math.min(h - 1, Y + 2 * q); y++) for (let x = Math.max(0, Math.floor(X - 2 * q)); x <= Math.min(w - 1, X + 2 * q); x++) dots[y * w + x] += amount * Math.exp(-((x - X) ** 2 + (y - Y) ** 2) / q / q); };
+      const inner = f.kind === 'hair' ? 1 - f.cuticle / (f.d / 2) : 0.95;
+      if (f.kind === 'hair') { const n = Math.min(3500, Math.round(f.d * f.d * f.pigment.density * 0.13 / Math.max(f.pigment.size, 0.35) ** 1.3)); for (let k = 0; k < n; k++) { let u; do u = Math.sqrt(rnd()) * inner; while (rnd() > ({ cuticle: 0.05 + u ** 3, medulla: (1 - u) ** 1.4 }[f.pigment.spread] ?? 1)); const a = rnd.between(-Math.PI, Math.PI); for (let g = f.pigment.spread === 'clumped' ? 5 : 1; g > 0; g--) dot(clamp(u + (g - 1) * rnd.between(-0.6, 0.6) / f.d, 0, inner), clamp(a + ((g - 1) * rnd.between(-0.6, 0.6)) / (f.d * u + 1), -Math.PI, Math.PI), f.pigment.size * 0.8, f.pigment.spread === 'clumped' ? 0.5 : 0.7); } }
+      else for (let k = Math.round(f.d * f.d * 0.12 * f.delustre); k > 0; k--) dot(Math.sqrt(rnd()) * inner, rnd.between(-Math.PI, Math.PI), 0.4, 0.9);
+      const lumen = f.type === 'cotton' ? [0.62, 0.1] : f.type === 'flax' ? [0.14, 0.14] : null;
+      for (let y = Math.max(0, Math.floor(cy - max)); y < Math.min(h, cy + max); y++) for (let x = Math.max(0, Math.floor(cx - max)); x < Math.min(w, cx + max); x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy), e = polar[Math.round(((a + Math.PI) / Math.PI) * 360)], deep = e - d, i = (y * w + x) * 3;
+        if (deep < -3) continue;
+        const inside = clamp(deep + 0.5), rim = Math.exp(-((deep / (0.5 * ppu + 0.6)) ** 2)), u = d / e;
+        let neutral = 0.9 * rim, pig = 0;
+        if (f.kind === 'hair') {
+          pig = dots[y * w + x] + f.pigment.density * 0.5 * clamp((inner - u) * e);
+          neutral += 0.3 * Math.exp(-((((1 - u) * e - f.cuticle * ppu) / (0.5 * ppu + 0.4)) ** 2));
+          if (f.medulla.type !== 'none' && (f.medulla.cover >= 0.5)) { const m = f.medulla.index * (1 + 0.12 * noise(1.3 * Math.cos(a) + 5, 1.3 * Math.sin(a) + 5, f.n)), k = clamp((m - u) * e * 0.6); if (f.medulla.type === 'lattice') neutral += k * medulla('lattice', 1, 1, dx / ppu + 500, (dy / ppu / f.d) * 2, f.d, f.n); else neutral += k * (1.3 + 0.4 * noise(dx / 5, dy / 5, f.n)); }
+        } else {
+          neutral += dots[y * w + x];
+          if (lumen) { const X = Math.cos(turn) * dx + Math.sin(turn) * dy, Y = -Math.sin(turn) * dx + Math.cos(turn) * dy, q = Math.hypot(X / (lumen[0] * R), (Y + (f.type === 'cotton' ? 0.06 * R : 0)) / (lumen[1] * R)); neutral += 0.9 * Math.exp(-((((q - 1) * lumen[1] * R) / 1.6) ** 2)); }
+        }
+        for (let c = 0; c < 3; c++) rgb[i + c] *= deep < 0 ? Math.exp(-0.9 * rim) : 1 - inside + inside * Math.exp(-(pig * f.tone[c] + f.stain[c] * 0.7 + neutral + 0.04));
+      }
+    }
+    dirt(pic, random(`dirt section ${list[0].f.seed}`), [1, 4, 8][level - 1], ppu, false);
+    return finish(pic, { level, seed });
+  }
+  return { random, noise, interference, chart, thickness, radius, picture, section, PLATE, clamp };
+})();
+globalThis.Micro = Micro;
+</script>
+<script>
+'use strict';
+// Turns a code such as H2-4821 into an exercise, and scores the answers. No screen in here.
+// H = recognise a hair, F = recognise a fibre, V = comparison; then the level (1 to 3) and a number of four digits.
+const Exercise = (() => {
+  const { random } = Micro;
+  function parse(text) {
+    const m = /^\s*([HFV])\s*([1-3])\s*-?\s*(\d{4})\s*$/i.exec(text);
+    return m && { mode: m[1].toUpperCase(), level: Number(m[2]), code: `${m[1].toUpperCase()}${m[2]}-${m[3]}` };
+  }
+  const newCode = (mode, level) => `${mode}${level}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
+
+  // ---------- hairs ----------
+  const HUMAN = ['head', 'pubic', 'beard', 'limb'], ANIMAL = ['cat', 'dog', 'rabbit', 'deer', 'cattle'];
+  const TONES = { brown: [0.62, 0.95, 1.35], red: [0.3, 0.9, 1.45], grey: [0.95, 1.05, 1.15] };
+  const M = (type, index, cover = 1) => ({ type, index: type === 'none' ? 0 : index, cover });
+  // `clear` keeps out the combinations that even an examiner could not place.
+  function hair(group, rnd, seed) {
+    const b = rnd.between, f = { kind: 'hair', group, human: HUMAN.includes(group), n: Math.floor(rnd() * 1e6), seed, vary: 0.02, bend: 0.12, turn: b(-0.12, 0.12), stain: [0.03, 0.06, 0.14], glow: [0, 0, 0], ovoid: 0, fusi: rnd.pick([0, 0, 3]), section: 'round',
+      tone: rnd.pick([TONES.brown, TONES.brown, TONES.red]), pigment: { density: b(0.25, 0.9), size: b(0.35, 0.6), spread: rnd.pick(['even', 'cuticle', 'clumped']) }, cuticle: b(1.5, 3.5), scales: { type: 'imbricate', space: b(6, 9) }, medulla: M('none') };
+    const own = {
+      head: () => ({ d: b(62, 90), section: rnd.pick(['round', 'oval']), medulla: rnd.pick([M('none'), M('amorphous', b(0.12, 0.24), 0.3), M('amorphous', b(0.14, 0.26), 0.62), M('amorphous', b(0.14, 0.28))]) }),
+      pubic: () => ({ d: b(82, 108), section: 'oval', vary: 0.26, bend: 0.4, medulla: M('amorphous', b(0.2, 0.3), rnd.pick([0.62, 1])) }),
+      beard: () => ({ d: b(120, 155), section: 'triangle', vary: 0.07, medulla: M('amorphous', b(0.25, 0.32)) }),
+      limb: () => ({ d: b(36, 52), bend: 0.55, pigment: { ...f.pigment, spread: 'even', size: 0.6, density: b(0.15, 0.5) }, medulla: M('amorphous', b(0.2, 0.3), rnd.pick([0.3, 0.62])) }),
+      cat: () => ({ d: b(24, 38), medulla: M('ladder1', b(0.56, 0.7)), scales: { type: 'spinous', space: b(13, 17) }, pigment: { density: b(0.1, 0.45), size: 0.4, spread: 'medulla' }, cuticle: 1.2 }),
+      dog: () => ({ d: b(66, 100), medulla: M('vacuole', b(0.5, 0.68)), pigment: { density: b(0.3, 0.8), size: b(0.6, 0.9), spread: 'medulla' }, ovoid: rnd.pick([0, 4]) }),
+      rabbit: () => ({ d: b(80, 120), section: 'flat', medulla: M('ladder4', b(0.72, 0.84)), pigment: { density: b(0.1, 0.4), size: 0.4, spread: 'medulla' }, cuticle: 1.5 }),
+      deer: () => ({ d: b(240, 300), vary: 0.01, medulla: M('lattice', 0.95), scales: { type: 'imbricate', space: b(17, 22) }, pigment: { density: b(0.02, 0.12), size: 0.5, spread: 'even' }, cuticle: 2.5 }),
+      cattle: () => ({ d: b(90, 140), medulla: M('amorphous', b(0.5, 0.62)), pigment: { density: b(0.35, 0.9), size: b(0.7, 0.9), spread: 'medulla' }, ovoid: b(9, 15) }),
+    }[group]();
+    Object.assign(f, own);
+    f.root = f.human ? rnd.pick(['anagen', 'catagen', 'telogen']) : group === 'rabbit' ? null : group;
+    return f;
+  }
+
+  // ---------- fibres ----------
+  // dn is the double refraction. Polyester, nylon, viscose, cotton and wool follow the sources in text.js; the other numbers are our own.
+  const FIBRES = ['cotton', 'flax', 'wool', 'silk', 'polyester', 'nylon', 'acrylic', 'viscose'];
+  const NATURAL = ['cotton', 'flax', 'wool', 'silk'];
+  const band = (dn) => (Math.abs(dn) <= 0.015 ? 'low' : Math.abs(dn) < 0.1 ? 'middle' : 'high');
+  function dye(rnd) { // absorption of red, green and blue
+    const c = rnd.pick([[1.5, 0.7, 0.12], [0.1, 1.1, 0.85], [1.3, 0.3, 0.9], [0.9, 0.95, 0.75], [0.12, 0.45, 1.3], [0.7, 1.2, 0.3]]), k = rnd.between(0.55, 1);
+    return c.map((x) => x * k * rnd.between(0.9, 1.1));
+  }
+  function fibre(type, rnd, seed, coloured) {
+    const b = rnd.between, lustre = () => rnd.pick([0, 0.35, 1]);
+    const f = { kind: 'fibre', type, tone: [0, 0, 0], n: Math.floor(rnd() * 1e6), seed, vary: 0.015, bend: 0.5, turn: b(0, 6), spiral: 0, delustre: 0, stain: coloured ? dye(rnd) : [0.02, 0.03, 0.06], glow: rnd.pick([[0.02, 0.05, 0.28], [0.05, 0.3, 0.12], [0.3, 0.12, 0.03]]) };
+    return Object.assign(f, {
+      cotton: () => ({ d: b(17, 23), dn: 0.046, section: 'ribbon', turn: 0, spiral: 0.35, bend: 1.2, vary: 0.05 }),
+      flax: () => ({ d: b(15, 22), dn: 0.06, section: 'polygon', spiral: 0.1, vary: 0.05, bend: 0.2 }),
+      wool: () => ({ d: b(21, 34), dn: 0.01, section: 'round', scales: b(9, 13), vary: 0.05 }),
+      silk: () => ({ d: b(11, 15), dn: 0.053, section: 'triangle', vary: 0.07 }),
+      polyester: () => ({ d: b(13, 20), dn: 0.188, section: rnd.pick(['round', 'round', 'trilobal']), delustre: lustre() }),
+      nylon: () => rnd.chance(0.5) ? { d: b(16, 22), dn: 0.063, section: 'round', delustre: lustre() } : { d: b(34, 46), dn: 0.063, section: 'trilobal', delustre: rnd.pick([0, 0.35]) },
+      acrylic: () => ({ d: b(16, 24), dn: -0.004, section: rnd.pick(['dogbone', 'bean']), turn: b(-0.12, 0.12), delustre: lustre() }),
+      viscose: () => ({ d: b(14, 21), dn: 0.02, section: 'serrated', delustre: lustre() }),
+    }[type]());
+  }
+
+  // ---------- comparison ----------
+  const FEATURES = { hair: ['colour', 'pigment', 'medulla', 'cuticle', 'diameter', 'section'], fibre: ['colour', 'diameter', 'section', 'delustre', 'polar', 'glow'] };
+  const VIEWS = { hair: ['light', 'section'], fibre: ['light', 'section', 'polar', 'uv'] };
+  const KNOWN = 5;
+  // Another hair or fibre from the same source: a little different, as in reality.
+  function sibling(f, rnd, seed, k = 1) {
+    const w = f.kind === 'hair' ? 0.06 : 0.025, near = (x, by = w) => x * (1 + k * rnd.between(-by, by));
+    const g = { ...f, seed, n: Math.floor(rnd() * 1e6), d: near(f.d), turn: f.turn + rnd.between(-0.08, 0.08), stain: f.stain.map((x) => near(x, 0.03)) };
+    if (f.kind === 'hair') { g.pigment = { ...f.pigment, density: near(f.pigment.density, 0.1) }; g.medulla = { ...f.medulla, index: near(f.medulla.index, 0.08) }; g.cuticle = near(f.cuticle, 0.05); }
+    return g;
+  }
+  // Changes one feature by an amount that is larger than the variation within a source.
+  function change(f, what, level, rnd) {
+    const k = [1.65, 1.45, 1.32][level - 1], up = (x, lo, hi) => (x * k > hi || (x / k > lo && rnd.chance(0.5)) ? x / k : x * k);
+    if (what === 'diameter') f.d = f.kind === 'hair' ? up(f.d, 40, 118) : up(f.d, 11, 60);
+    if (what === 'section') f.turn = rnd.between(-0.1, 0.1);
+    if (what === 'section') f.section = f.kind === 'hair' ? (f.section === 'round' ? (level === 3 ? 'oval' : 'flat') : 'round') : rnd.pick({ trilobal: ['round', 'dogbone'], round: ['trilobal', 'serrated'], dogbone: ['round', 'trilobal'], bean: ['trilobal', 'round'], serrated: ['round', 'trilobal'] }[f.section]);
+    if (what === 'delustre') f.delustre = f.delustre ? 0 : [1, 0.8, 0.5][level - 1];
+    if (what === 'polar') { f.dn = Math.abs(f.dn) > 0.1 ? 0.063 : Math.abs(f.dn) > 0.03 ? rnd.pick([0.188, 0.012]) : 0.063; }
+    if (what === 'glow') f.glow = f.glow[1] > 0.2 ? [0.02, 0.05, 0.28] : f.glow[0] > 0.2 ? [0.05, 0.3, 0.12] : level === 3 ? [0.02, 0.17, 0.26] : [0.3, 0.12, 0.03];
+    if (what === 'cuticle') f.cuticle = f.cuticle > 3 ? f.cuticle / (k + 0.4) : f.cuticle * (k + 0.4);
+    if (what === 'medulla') f.medulla = f.medulla.type === 'none' || f.medulla.cover < 0.5 ? M('amorphous', 0.24) : f.medulla.cover < 1 || level < 3 ? M('none') : M('amorphous', 0.22, 0.3);
+    if (what === 'pigment') { f.pigment = { ...f.pigment, spread: { even: 'clumped', cuticle: 'medulla', clumped: 'cuticle', medulla: 'cuticle' }[f.pigment.spread], density: Math.max(0.5, f.pigment.density) }; }
+    if (what === 'colour') {
+      if (f.kind === 'hair') { if (f.pigment.density > 0.45) f.pigment = { ...f.pigment, density: f.pigment.density / (k + 0.6) }; else f.pigment = { ...f.pigment, density: f.pigment.density * (k + 0.7) }; } else { const by = [0.6, 0.42, 0.3][level - 1], a = rnd.pick([0, 1, 2]); f.stain = f.stain.map((x, i) => Math.max(0.05, i === a ? x + by : x - by / 2)); }
+    }
+  }
+  // Features that change along with another one, so that nobody can be asked to call them the same.
+  const DRAGS = { hair: { colour: ['pigment'], pigment: ['colour'], medulla: ['colour'], section: ['diameter'] }, fibre: { diameter: ['polar', 'colour'], section: ['polar', 'diameter', 'colour'], colour: ['polar'] } };
+
+  function comparison(code, level, rnd) {
+    const kind = rnd.pick(['hair', 'fibre']);
+    const source = kind === 'hair' ? hair('head', rnd, code) : fibre(rnd.pick(['polyester', 'nylon', 'acrylic', 'viscose']), rnd, code, true);
+    source.bend = 0.05; // so that both halves meet in the middle
+    if (kind === 'hair') { if (source.pigment.density < 0.3) source.pigment.density += 0.15; }
+    // What the questioned one is: from the source, from elsewhere with a visible difference, from elsewhere but alike, or too poor to say.
+    const p = rnd(), poorShare = [0.1, 0.15, 0.2][level - 1];
+    const poor = p < poorShare, different = !poor && p < poorShare + 0.42, alike = !poor && !different && rnd.chance(0.3);
+    const other = { ...source }, changed = [];
+    if (different) {
+      const list = [...FEATURES[kind]], wanted = [3, 2, 1][level - 1];
+      while (changed.length < wanted) { const c = list.splice(Math.floor(rnd() * list.length), 1)[0]; if (!changed.some((x) => DRAGS[kind][x]?.includes(c) || DRAGS[kind][c]?.includes(x))) { change(other, c, level, rnd); changed.push(c); } if (!list.length) break; }
+    }
+    const questioned = sibling(other, rnd, `${code} questioned`, 0.5), known = Array.from({ length: KNOWN }, (_, i) => sibling(source, rnd, `${code} known ${i}`));
+    const dragged = new Set(changed.flatMap((c) => DRAGS[kind][c] ?? []));
+    // true = different, false = no difference beyond the variation, null = not scored
+    const key = Object.fromEntries(FEATURES[kind].map((c) => [c, poor || (dragged.has(c) && !changed.includes(c)) ? null : changed.includes(c)]));
+    const truth = poor ? 'none' : different ? 'excluded' : 'associated';
+    return { kind, questioned, known, key, changed, poor, truth, same: poor ? null : !different && !alike, alike };
+  }
+
+  function build(code) {
+    const { mode, level } = parse(code), rnd = random(`exercise ${code}`), ex = { code, mode, level };
+    if (mode === 'H') {
+      const f = hair(rnd.chance(0.5) ? rnd.pick(HUMAN) : rnd.pick(ANIMAL), rnd, code);
+      return { ...ex, f, group: f.group, human: f.human, views: ['light', 'cast', 'section', 'root'].filter((v) => v !== 'root' || f.root) };
+    }
+    if (mode === 'F') {
+      const f = fibre(rnd.pick(FIBRES), rnd, code, false);
+      return { ...ex, f, band: band(f.dn), sign: f.dn > 0 ? 'positive' : 'negative', views: ['light', 'polar', 'section'] };
+    }
+    const c = comparison(code, level, rnd);
+    return { ...ex, ...c, views: c.poor ? ['light'] : VIEWS[c.kind] };
+  }
+
+  // ---------- magnification ----------
+  const OBJECTIVES = [[5, 0.45], [10, 0.9], [20, 1.8], [40, 3.6], [63, 5.67], [100, 9]]; // objective and pixels per µm
+  const objective = (d, most) => OBJECTIVES.filter(([, p]) => d * p <= most).pop() ?? OBJECTIVES[0];
+  // The same magnification for everything that is shown side by side.
+  function lens(ex, view) {
+    const all = ex.mode === 'V' ? [ex.questioned, ...ex.known] : [ex.f], d = Math.max(...all.map((f) => f.d));
+    return view === 'root' ? objective(d, 135) : view === 'section' ? objective(d, ex.mode === 'V' ? 330 : ex.mode === 'H' ? 480 : 260) : objective(d, 270);
+  }
+  // One picture: which is 'f', 'questioned' or the number of the known one.
+  function draw(ex, view, which = 'f', { angle = 0, plate = false, w = 800, h = 800, scale = 1 } = {}) {
+    w *= scale; h *= scale;
+    const f = which === 'f' ? ex.f : which === 'questioned' ? ex.questioned : ex.known[which], ppu = lens(ex, view)[1] * scale, poor = ex.poor && which === 'questioned';
+    if (view === 'section') {
+      const spots = f.kind === 'hair' || ex.mode === 'V' ? [[0, 0, 0]] : [[-0.2, -0.17, 1], [0.18, -0.2, 2], [0, 0.17, 3]];
+      return Micro.section(spots.map(([x, y, k]) => ({ f, x: w * (0.5 + x), y: h * (0.5 + y), turn: f.type === 'cotton' && !k ? 0 : f.turn + k * 1.3 })), { w, h, ppu, level: ex.level });
+    }
+    return Micro.picture(f, view, { w, h, ppu, level: ex.level, angle, plate, poor });
+  }
+
+  // ---------- scores ----------
+  const REACH = 0.1; // our own choice: a measured medullary index counts within 0.10
+  // value is null for "no medulla or only traces". With traces, both that answer and a good measurement count.
+  const scoreIndex = (ex, value) => (value === null ? ex.f.medulla.type === 'none' || ex.f.medulla.cover < 0.4 : ex.f.medulla.type !== 'none' && Math.abs(value - ex.f.medulla.index) <= REACH);
+  // 'right', 'careful' (nothing wrong is claimed, but more could be said) or 'wrong'.
+  const scoreConclusion = (ex, c) => (c === ex.truth ? 'right' : c === 'none' ? 'careful' : 'wrong');
+  const scoreFeature = (ex, what, different) => (ex.key[what] === null ? null : ex.key[what] === different);
+  return { HUMAN, ANIMAL, FIBRES, NATURAL, FEATURES, KNOWN, REACH, parse, newCode, build, lens, draw, hair, fibre, band, scoreIndex, scoreConclusion, scoreFeature };
+})();
+globalThis.Exercise = Exercise;
+</script>
+<script>
+'use strict';
+// Both languages need the same keys; test.js checks that.
+{
+const S = {
+  hairs: 'https://www.ojp.gov/pdffiles1/Digitization/78957NCJRS.pdf', animals: 'https://corpora.tika.apache.org/base/docs/govdocs1/642/642644.html',
+  human: 'https://www.lkouniv.ac.in/site/writereaddata/siteContent/202004131508037738gaurav_mishra_anthro_Fbi_hair_analysis.pdf',
+  mtdna: 'https://ojp.gov/ncjrs/virtual-library/abstracts/correlation-microscopic-and-mitochondrial-dna-hair-comparisons', review: 'https://innocenceproject.org/news/fbi-testimony-on-microscopic-hair-analysis-contained-errors-in-at-least-90-of-cases-in-ongoing-review/',
+  fibres: 'https://fbilabqsd.fbi.gov/file-repository/trace-evidence/hrfbr-405-07-forensic-fiber-examinations.pdf', swgmat: 'https://www.asteetrace.org/static/images/pdf/04%20Microscopy%20Chapter%20(2011%20Update).pdf',
+  sdc: 'https://sdc.org.uk/wp-content/uploads/2026/01/Optical-Properties-of-Fibres_SDCPhysioChemCol-2.pdf', tsc: 'https://textilestudycenter.com/fiber-birefringence/',
+};
+globalThis.TEXT = {
+  nl: {
+    app: 'Haren en Vezels Oefenen', modeH: 'Haar', modeF: 'Vezel', modeV: 'Vergelijken',
+    level: 'Niveau', level_1: 'Duidelijk', level_2: 'Gemiddeld', level_3: 'Moeilijk', code: 'Code', openCode: 'Openen', next: 'Volgende oefening', badCode: 'Een code ziet eruit als H2-4821.',
+    view_light: 'Doorvallend licht', view_cast: 'Schubafdruk', view_section: 'Dwarsdoorsnede', view_root: 'Wortel', view_polar: 'Gekruiste polarisatoren', view_uv: 'Fluorescentie',
+    tooShort: 'Het stukje is te kort voor andere onderzoeken.', noRoot: 'De wortel ontbreekt.', objective: 'Objectief {x}×', fieldOne: 'Beeld door de microscoop:', fieldBoth: 'Vergelijkingsmicroscoop, links het spoor en rechts het referentiemateriaal:',
+    questionedHair: 'Spoor: haar', questionedFibre: 'Spoor: vezel', knownShort: 'Referentie {n}', knownOf: 'Referentie {n} van {total}', previous: 'Vorige referentie', following: 'Volgende referentie',
+    stage: 'Hoek met polarisator', plate: 'Lambdaplaatje (530 nm)', chartName: 'Gangverschil bij elke interferentiekleur', ruler: 'Meten door te slepen', whole: 'Heel', zoomIn: 'Inzoomen', zoomOut: 'Uitzoomen',
+    check: 'Controleren', right: 'Goed.', notRight: 'Dat klopt niet.', itIs: 'Het is: {x}.',
+    ask_index: 'Hoe breed is het merg?', indexHow: 'Meet in doorvallend licht de breedte van het merg en van de hele haar. De mergindex is de eerste gedeeld door de tweede.', medullaWidth: 'Merg', shaftWidth: 'Haar', useReading: 'Vul meting in', ratio: 'Mergindex: {v}', noMedulla: 'Geen merg, of alleen resten',
+    medulla_none: 'Deze haar heeft geen zichtbaar merg.', medulla_trace: 'Er zijn alleen losse resten merg. Waar het zichtbaar is, is de index ongeveer {v}.', medulla_broken: 'Het merg is onderbroken en de index is ongeveer {v}.', medulla_whole: 'Het merg loopt door en de index is ongeveer {v}.',
+    ask_origin: 'Mens of dier?', o_human: 'Mens', o_animal: 'Dier',
+    why_human: 'Bij mensen is het merg meestal smaller dan een derde van de haar en zonder duidelijke structuur. Het pigment ligt gelijkmatig of meer naar de buitenkant.', why_animal: 'Bij dieren is het merg meestal breder dan een derde van de haar. Het loopt door en heeft vaak een regelmatige structuur. Het pigment ligt vaak dichter bij het merg.',
+    ask_group: 'Waar komt de haar vandaan?', groupHuman: 'Bekijk dikte, verloop van de dikte en dwarsdoorsnede.', groupAnimal: 'Bekijk merg, schubben, dikte en wortel.',
+    g_head: 'Hoofdhaar', g_pubic: 'Schaamhaar', g_beard: 'Baardhaar', g_limb: 'Arm- of beenhaar', g_cat: 'Kat', g_dog: 'Hond', g_rabbit: 'Konijn', g_deer: 'Hert', g_cattle: 'Rund',
+    why_head: 'Hoofdhaar heeft een matige dikte die over de lengte vrijwel gelijk blijft.', why_pubic: 'Schaamhaar is grof en de dikte wisselt sterk over korte afstand.', why_beard: 'Baardhaar is erg grof, met een driehoekige of onregelmatige doorsnede en een breed, doorlopend merg.', why_limb: 'Arm- en beenhaar is dun, boogvormig en heeft korrelig pigment met een onderbroken merg.',
+    why_cat: 'Kattenhaar is dun, met een merg als een enkele ladder en spitse schubben die uitsteken. De wortel is langgerekt en rafelt aan het eind.', why_dog: 'Hondenhaar is meestal grover dan kattenhaar, met een doorlopend merg vol blaasjes en een schopvormige wortel. De schubben vallen weinig op.', why_rabbit: 'Een dekhaar van een konijn heeft een merg als een ladder met meerdere rijen en een platte doorsnede.', why_deer: 'Hertenhaar is zeer dik. Ronde cellen vullen bijna de hele haar als een rooster. De wortel lijkt op een wijnglas.', why_cattle: 'Runderhaar is grof, met veel donkere ovale lichaampjes. Het merg loopt door tot in de langgerekte wortel.',
+    ask_phase: 'In welke groeifase was de haar?', phaseHow: 'Bekijk de wortel.', r_anagen: 'Anageen: groeifase', r_catagen: 'Catageen: overgangsfase', r_telogen: 'Telogeen: rustfase',
+    why_anagen: 'De haar groeide nog: het pigment loopt door tot in de wortel en er zit zacht weefsel omheen.', why_catagen: 'De wortel wordt al rond en verliest pigment, maar er hangt nog een sliertje weefsel aan.', why_telogen: 'De wortel is knotsvormig, met weinig pigment en zonder weefsel. Zulke haren vallen vanzelf uit.',
+    ask_band: 'Hoe sterk is de dubbele breking?', b_low: 'Zwak: tot 0,015', b_middle: 'Gemiddeld: 0,015 tot 0,1', b_high: 'Sterk: boven 0,1',
+    bandHow: 'Zet de polarisatoren gekruist en draai de vezel naar 45°, zonder lambdaplaatje. Lees bij de kleur in het midden het gangverschil af. Deel dat (in nm) door 1000 keer de dikte (in µm). Zeer bleke kleuren met veel smalle lijnen aan de rand wijzen op een groot gangverschil.',
+    bandWhy: 'Hier: dikte ongeveer {d} µm, dubbele breking {dn}. Een ronde vezel van die dikte heeft in het midden een gangverschil van ongeveer {nm} nm; bij een andere doorsnede wijkt dat af.',
+    ask_sign: 'Welk teken heeft de vezel?', s_positive: 'Positief', s_negative: 'Negatief', signHow: 'Schuif bij 45° het lambdaplaatje erin en vergelijk de kleur met de achtergrond.',
+    signWhy_positive: 'De gangverschillen tellen op: vanaf de rand gaat de achtergrond over in blauw, en bij een groter gangverschil in groen of geel. Dat is positief.', signWhy_negative: 'Het gangverschil gaat van dat van het plaatje af: de vezel kleurt rood, oranje of geel. Dat is negatief.', signWhy_high: 'Positief. Bij zo’n groot gangverschil verandert de kleur in het midden nauwelijks. Hier helpt de regel dat gangbare kunstvezels met een dubbele breking boven 0,010 positief zijn.',
+    ask_type: 'Welke vezel is dit?', f_cotton: 'Katoen', f_flax: 'Vlas (linnen)', f_wool: 'Wol', f_silk: 'Zijde', f_polyester: 'Polyester', f_nylon: 'Nylon', f_acrylic: 'Acryl', f_viscose: 'Viscose',
+    why_cotton: 'Katoen is een ingezakte holle buis: een lint dat wisselend links- en rechtsom draait. Het dooft nergens helemaal uit.', why_flax: 'Vlas heeft een smal kanaal in het midden en dwarsstrepen in de vorm van een X, I of V.', why_wool: 'Wol is een dierlijke haar en heeft schubben. De dubbele breking is zwak.', why_silk: 'Zijde is dun en glad, met een driehoekige doorsnede met ronde hoeken.', why_polyester: 'Polyester heeft een zeer sterke dubbele breking, veel sterker dan nylon. Zwarte stipjes zijn matteringsmiddel en komen alleen bij kunstvezels voor.', why_nylon: 'Nylon heeft een gemiddelde dubbele breking en geeft heldere kleuren. Een dikke vezel met drie lobben past bij tapijt.', why_acrylic: 'Acryl breekt licht bijna niet dubbel en blijft donkergrijs. Het teken is negatief. De doorsnede is hier een hondenbot of een boon.', why_viscose: 'Viscose heeft lengtestrepen door de gekartelde doorsnede en een lage tot gemiddelde dubbele breking.',
+    ask_hairs: 'Vergelijk de haren', ask_fibres: 'Vergelijk de vezels', compareHow: 'Links ligt het spoor, rechts een van de vijf referenties. Noem iets pas een verschil als het buiten de variatie van de vijf valt. Overslaan mag.',
+    c_colour: 'Kleur', c_pigment: 'Verdeling van het pigment', c_medulla: 'Merg', c_cuticle: 'Dikte van de cuticula', c_diameter: 'Dikte', c_section: 'Dwarsdoorsnede', c_delustre: 'Matteringsmiddel', c_polar: 'Interferentiekleuren', c_glow: 'Fluorescentie', alike: 'Gelijk', differs: 'Verschil',
+    keyDiffers: 'Dit valt buiten de variatie.', keyAlike: 'Dit valt binnen de variatie.', notScored: 'Telt niet mee, want dit verandert mee met een ander kenmerk.',
+    ask_conclusion: 'Wat is je conclusie?', k_associated: 'Kan van deze bron komen, of van een andere bron met dezelfde kenmerken', k_none: 'Geen conclusie mogelijk', k_excluded: 'Komt niet van deze bron',
+    v_right: 'Dat past bij wat er te zien is.', v_careful: 'Niet fout, wel voorzichtig: er was genoeg te zien voor een conclusie.', v_wrong: 'Dat volgt niet uit wat er te zien is.',
+    truth_poor: 'Het spoor is te kort, vuil en onscherp. Er zijn te weinig kenmerken om te vergelijken.', truth_excluded: 'Het spoor komt van een andere bron. Onverklaard verschil: {list}. Eén zo’n verschil is genoeg om te stoppen.',
+    truth_alike: 'Let op: dit spoor komt van een andere bron, maar is niet van de referentie te onderscheiden. De conclusie blijft goed. Daarom noem je altijd de mogelijkheid van een andere bron.', truth_same: 'Het spoor komt van deze bron. Onder de microscoop kun je dat niet bewijzen: een andere bron met dezelfde kenmerken blijft mogelijk.',
+    meaning_hair: 'Bij de FBI sloot mitochondriaal DNA 9 van 80 microscopische overeenkomsten tussen haren alsnog uit (Houck en Budowle, 2002).', meaning_fibre: 'In een echt onderzoek volgen nog kleurmeting met microspectrofotometrie en, bij kunstvezels, FTIR.',
+    controlsTitle: 'Bediening', controls: ['Slepen meet een afstand. Zet Meten uit om het beeld te verschuiven. Het muiswiel of twee vingers zoomen.', 'Met het toetsenbord: ga met Tab naar het beeld, beweeg het kruis met de pijltjes (Shift gaat sneller), zet begin en eind van een meting met Enter en zoom met + en −.', 'Dezelfde code geeft dezelfde oefening, ook op een andere computer. Zo kun je een oefening delen.'],
+    resultsTitle: 'Jouw resultaten', noResults: 'Nog geen oefeningen gemaakt.', ofTotal: '{n} van {total} goed', clear: 'Resultaten wissen',
+    n_index: 'Mergindex', n_origin: 'Mens of dier', n_group: 'Herkomst van de haar', n_phase: 'Groeifase', n_band: 'Dubbele breking', n_sign: 'Teken', n_type: 'Soort vezel', n_features: 'Kenmerken vergelijken', n_conclusion: 'Conclusie bij vergelijken', n_falseLink: 'Onterecht gekoppeld', n_falseExclusion: 'Onterecht uitgesloten',
+    limits: ['Alle beelden zijn door dit programma getekend. Er zitten geen echte haren, vezels of zaken in.', 'Dit is oefenmateriaal, geen opleiding tot deskundige. Gebruik het niet voor zaken.', 'De beelden zijn schematisch: echte haren van één dier of persoon verschillen meer, en veel haren zijn niet zo duidelijk te plaatsen.',
+      'Haarvergelijking is omstreden. In een controle van de FBI bevatte de getuigenis in 257 van 268 rechtszaken waarin haaronderzoek tegen de verdachte werd gebruikt onjuiste uitspraken (stand van 2015).', 'Een mergindex telt als goed binnen 0,10. Die grens, de grenzen van de klassen voor dubbele breking en hoe vaak een soort voorkomt, zijn keuzes van dit programma.',
+      'De dubbele breking van polyester, nylon, viscose, katoen en wol komt uit de bronnen. De waarden van vlas, zijde en acryl, bijna alle diktes, de vormen van de doorsneden van kunstvezels en de getekende wortels in de drie groeifasen zijn eigen invulling en niet met een bron gecontroleerd.', 'Afkomst volgens oude indelingen in mensenrassen, geverfd haar, haarpunten en andere diersoorten zitten er niet in.'],
+    sourcesTitle: 'Bronnen', sources: [['FBI (1977): Microscopy of Hairs, voor mens of dier en delen van het lichaam', S.hairs], ['FBI (2004): Microscopy of Hair, Part II, voor dierenharen', S.animals], ['Deedrick, FBI (2000): Hair Evidence, voor mensenharen en groeifasen', S.human], ['Houck en Budowle (2002): microscopie en mitochondriaal DNA', S.mtdna], ['Innocence Project (2015): cijfers van de FBI-controle', S.review], ['FBI (2024): Forensic Fiber Examinations, voor de volgorde en de conclusies', S.fibres], ['SWGMAT (2011): Microscopy of Textile Fibers, voor dubbele breking, teken en natuurvezels', S.swgmat], ['Society of Dyers and Colourists: brekingsindices van nylon, viscose, katoen en wol', S.sdc], ['Textile Study Center: dubbele breking van polyester en acryl', S.tsc]],
+    networkSealed: 'Alles gebeurt op je eigen apparaat.',
+  },
+  en: {
+    app: 'Hair and Fibre Practice', modeH: 'Hair', modeF: 'Fibre', modeV: 'Compare',
+    level: 'Level', level_1: 'Clear', level_2: 'Medium', level_3: 'Hard', code: 'Code', openCode: 'Open', next: 'Next exercise', badCode: 'A code looks like H2-4821.',
+    view_light: 'Transmitted light', view_cast: 'Scale cast', view_section: 'Cross-section', view_root: 'Root', view_polar: 'Crossed polars', view_uv: 'Fluorescence',
+    tooShort: 'The piece is too short for other examinations.', noRoot: 'The root is missing.', objective: 'Objective {x}×', fieldOne: 'View through the microscope:', fieldBoth: 'Comparison microscope, questioned item on the left and known material on the right:',
+    questionedHair: 'Questioned hair', questionedFibre: 'Questioned fibre', knownShort: 'Known {n}', knownOf: 'Known {n} of {total}', previous: 'Previous known item', following: 'Next known item',
+    stage: 'Angle to the polariser', plate: 'Full-wave plate (530 nm)', chartName: 'Retardation for each interference colour', ruler: 'Drag to measure', whole: 'Whole', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
+    check: 'Check', right: 'Correct.', notRight: 'That is not correct.', itIs: 'It is: {x}.',
+    ask_index: 'How wide is the medulla?', indexHow: 'In transmitted light, measure the width of the medulla and of the whole hair. The medullary index is the first divided by the second.', medullaWidth: 'Medulla', shaftWidth: 'Hair', useReading: 'Use reading', ratio: 'Medullary index: {v}', noMedulla: 'No medulla, or only traces',
+    medulla_none: 'This hair has no visible medulla.', medulla_trace: 'There are only loose traces of medulla. Where it is visible, the index is about {v}.', medulla_broken: 'The medulla is interrupted and the index is about {v}.', medulla_whole: 'The medulla is continuous and the index is about {v}.',
+    ask_origin: 'Human or animal?', o_human: 'Human', o_animal: 'Animal',
+    why_human: 'In humans the medulla is generally narrower than a third of the hair and has no clear structure. The pigment is even or denser towards the outside.', why_animal: 'In animals the medulla is generally wider than a third of the hair. It is continuous and often has a regular structure. The pigment is often denser near the medulla.',
+    ask_group: 'Where does the hair come from?', groupHuman: 'Look at the diameter, how it varies, and the cross-section.', groupAnimal: 'Look at the medulla, scales, diameter and root.',
+    g_head: 'Head hair', g_pubic: 'Pubic hair', g_beard: 'Beard hair', g_limb: 'Arm or leg hair', g_cat: 'Cat', g_dog: 'Dog', g_rabbit: 'Rabbit', g_deer: 'Deer', g_cattle: 'Cattle',
+    why_head: 'Head hair has a moderate diameter that stays almost the same along its length.', why_pubic: 'Pubic hair is coarse and its diameter varies strongly over a short distance.', why_beard: 'Beard hair is very coarse, with a triangular or irregular cross-section and a broad, continuous medulla.', why_limb: 'Arm and leg hair is fine and arc-shaped, with granular pigment and an interrupted medulla.',
+    why_cat: 'Cat hair is fine, with a medulla like a single ladder and pointed scales that stick out. The root is elongated and frays at the end.', why_dog: 'Dog hair is usually coarser than cat hair, with a continuous medulla full of vacuoles and a spade-shaped root. The scales are not prominent.', why_rabbit: 'A guard hair of a rabbit has a medulla like a ladder with several rows, and a flat cross-section.', why_deer: 'Deer hair is very thick. Round cells fill almost the whole hair like a lattice. The root looks like a wine glass.', why_cattle: 'Cattle hair is coarse, with many dark ovoid bodies. The medulla continues into the elongated root.',
+    ask_phase: 'Which growth phase was the hair in?', phaseHow: 'Look at the root.', r_anagen: 'Anagen: growing', r_catagen: 'Catagen: transition', r_telogen: 'Telogen: resting',
+    why_anagen: 'The hair was still growing: the pigment continues into the root and there is soft tissue around it.', why_catagen: 'The root is already rounding and losing pigment, but a tag of tissue is still attached.', why_telogen: 'The root is club-shaped, with little pigment and no tissue. Such hairs fall out by themselves.',
+    ask_band: 'How strong is the birefringence?', b_low: 'Weak: up to 0.015', b_middle: 'Medium: 0.015 to 0.1', b_high: 'Strong: above 0.1',
+    bandHow: 'Cross the polars and turn the fibre to 45°, without the full-wave plate. Read the retardation from the colour in the middle. Divide it (in nm) by 1000 times the thickness (in µm). Very pale colours with many narrow lines at the edge point to a large retardation.',
+    bandWhy: 'Here: thickness about {d} µm, birefringence {dn}. A round fibre of that thickness has a retardation of about {nm} nm in the middle; another cross-section gives a different value.',
+    ask_sign: 'What is the sign of elongation?', s_positive: 'Positive', s_negative: 'Negative', signHow: 'At 45°, insert the full-wave plate and compare the colour with the background.',
+    signWhy_positive: 'The retardations add up: from the edge the background turns to blue, and with a larger retardation to green or yellow. That is positive.', signWhy_negative: 'The retardation is subtracted from that of the plate: the fibre turns red, orange or yellow. That is negative.', signWhy_high: 'Positive. With a retardation this large, the colour in the middle hardly changes. What helps here is the rule that common manufactured fibres with a birefringence above 0.010 are positive.',
+    ask_type: 'Which fibre is this?', f_cotton: 'Cotton', f_flax: 'Flax (linen)', f_wool: 'Wool', f_silk: 'Silk', f_polyester: 'Polyester', f_nylon: 'Nylon', f_acrylic: 'Acrylic', f_viscose: 'Viscose',
+    why_cotton: 'Cotton is a collapsed hollow tube: a ribbon that twists left and right in turn. It never goes completely dark.', why_flax: 'Flax has a narrow lumen in the middle and marks across it in the shape of an X, I or V.', why_wool: 'Wool is an animal hair and has scales. Its birefringence is weak.', why_silk: 'Silk is thin and smooth, with a triangular cross-section with rounded corners.', why_polyester: 'Polyester has a very strong birefringence, much stronger than nylon. Black specks are delustrant and occur only in manufactured fibres.', why_nylon: 'Nylon has a medium birefringence and gives bright colours. A thick fibre with three lobes suits carpet.', why_acrylic: 'Acrylic has almost no birefringence and stays dark grey. The sign is negative. The cross-section here is a dog bone or a bean.', why_viscose: 'Viscose has lengthwise lines because of its serrated cross-section, and a low to medium birefringence.',
+    ask_hairs: 'Compare the hairs', ask_fibres: 'Compare the fibres', compareHow: 'The questioned item is on the left, one of five known items on the right. Only call something a difference when it falls outside the variation of the five. You may skip any.',
+    c_colour: 'Colour', c_pigment: 'Pigment distribution', c_medulla: 'Medulla', c_cuticle: 'Cuticle thickness', c_diameter: 'Diameter', c_section: 'Cross-section', c_delustre: 'Delustrant', c_polar: 'Interference colours', c_glow: 'Fluorescence', alike: 'Alike', differs: 'Different',
+    keyDiffers: 'This falls outside the variation.', keyAlike: 'This falls within the variation.', notScored: 'Not scored, because it changes along with another feature.',
+    ask_conclusion: 'What is your conclusion?', k_associated: 'Could come from this source, or from another source with the same characteristics', k_none: 'No conclusion possible', k_excluded: 'Does not come from this source',
+    v_right: 'That fits what can be seen.', v_careful: 'Not wrong, but cautious: enough could be seen for a conclusion.', v_wrong: 'That does not follow from what can be seen.',
+    truth_poor: 'The questioned item is too short, dirty and blurred. There are too few features to compare.', truth_excluded: 'The questioned item comes from another source. Unexplained difference: {list}. One such difference is enough to stop.',
+    truth_alike: 'Note: this item comes from another source, but cannot be told apart from the known material. The conclusion is still right. That is why you always mention the possibility of another source.', truth_same: 'The questioned item comes from this source. The microscope cannot prove that: another source with the same characteristics remains possible.',
+    meaning_hair: 'At the FBI, mitochondrial DNA later excluded 9 of 80 microscopic associations between hairs (Houck and Budowle, 2002).', meaning_fibre: 'In a real examination, colour measurement by microspectrophotometry follows and, for manufactured fibres, FTIR.',
+    controlsTitle: 'Controls', controls: ['Dragging measures a distance. Turn measuring off to move the view. The mouse wheel or two fingers zoom.', 'With the keyboard: go to the view with Tab, move the cross with the arrow keys (Shift goes faster), set the start and end of a measurement with Enter, and zoom with + and −.', 'The same code gives the same exercise, also on another computer. That way you can share an exercise.'],
+    resultsTitle: 'Your results', noResults: 'No exercises done yet.', ofTotal: '{n} of {total} correct', clear: 'Clear results',
+    n_index: 'Medullary index', n_origin: 'Human or animal', n_group: 'Origin of the hair', n_phase: 'Growth phase', n_band: 'Birefringence', n_sign: 'Sign of elongation', n_type: 'Type of fibre', n_features: 'Comparing features', n_conclusion: 'Conclusion when comparing', n_falseLink: 'Wrongly associated', n_falseExclusion: 'Wrongly excluded',
+    limits: ['All images are drawn by this program. They contain no real hairs, fibres or cases.', 'This is practice material, not training as an examiner. Do not use it for casework.', 'The images are schematic: real hairs from one animal or person vary more, and many hairs cannot be placed this clearly.',
+      'Hair comparison is disputed. In a review by the FBI, testimony contained erroneous statements in 257 of 268 trials in which hair analysis was used against the defendant (as of 2015).', 'A medullary index counts as correct within 0.10. That limit, the limits of the birefringence classes and how often each kind appears are choices of this program.',
+      'The birefringence of polyester, nylon, viscose, cotton and wool comes from the sources. The values for flax, silk and acrylic, almost all diameters, the cross-section shapes of manufactured fibres and the drawn roots in the three growth phases are our own and were not checked against a source.', 'Ancestry according to old racial classifications, dyed hair, hair tips and other animal species are not included.'],
+    sourcesTitle: 'Sources', sources: [['FBI (1977): Microscopy of Hairs, for human or animal and body areas', S.hairs], ['FBI (2004): Microscopy of Hair, Part II, for animal hairs', S.animals], ['Deedrick, FBI (2000): Hair Evidence, for human hairs and growth phases', S.human], ['Houck and Budowle (2002): microscopy and mitochondrial DNA', S.mtdna], ['Innocence Project (2015): figures of the FBI review', S.review], ['FBI (2024): Forensic Fiber Examinations, for the order and the conclusions', S.fibres], ['SWGMAT (2011): Microscopy of Textile Fibers, for birefringence, sign and natural fibres', S.swgmat], ['Society of Dyers and Colourists: refractive indices of nylon, viscose, cotton and wool', S.sdc], ['Textile Study Center: birefringence of polyester and acrylic', S.tsc]],
+    networkSealed: 'Everything happens on your own device.',
+  },
+};
+}
+</script>
+<script>
+'use strict';
+// The screen. kit.js supplies $, el, t, num, recall, remember and start.
+let mode = recall('mode', 'H'), level = recall('level', 1), ex = null, a = null, message = null; // a: the answers so far
+let view = 'light', known = 0, angle = 20, plate = false, measured = null;
+
+// ---------- exercises ----------
+function open(code) {
+  ({ mode, level } = Exercise.parse(code));
+  remember('mode', mode); remember('level', level);
+  ex = Exercise.build(code);
+  a = { step: 0, features: {} };
+  view = 'light'; known = 0; angle = 20; plate = false; measured = null; message = null;
+  pictures.clear();
+  look.all();
+  render();
+}
+const fresh = () => open(Exercise.newCode(mode, level));
+function record(what, right) {
+  const all = recall('results', {}), r = (all[what] ??= [0, 0]);
+  r[0]++; if (right) r[1]++;
+  remember('results', all);
+}
+
+// ---------- the field of view ----------
+const SIZE = 800, field = $('field'), pen = field.getContext('2d');
+const pictures = new Map(); // finished pictures of this exercise
+function picture(which, w, rough) {
+  const polar = view === 'polar', key = [view, which, polar && angle, polar && plate, rough].join();
+  if (!pictures.has(key)) {
+    const p = Exercise.draw(ex, view, which, { w, h: SIZE, angle: polar ? (angle * Math.PI) / 180 : 0, plate, scale: rough ? 0.4 : 1 }), c = el('canvas', { width: p.w, height: p.h });
+    c.getContext('2d').putImageData(new ImageData(p.data, p.w, p.h), 0, 0);
+    if (pictures.size > 24) pictures.delete(pictures.keys().next().value);
+    pictures.set(key, c);
+  }
+  return pictures.get(key);
+}
+// Which part is shown: zoom, and the point of the picture in the middle. The ruler and the keyboard cross use picture points.
+const look = {
+  zoom: 1, x: SIZE / 2, y: SIZE / 2, cross: null, line: null,
+  all() { this.zoom = 1; this.x = this.y = SIZE / 2; this.cross = this.line = null; },
+  to(zoom, at = { x: this.x, y: this.y }) { const k = this.zoom / (this.zoom = Micro.clamp(zoom, 1, 6)); this.x = at.x + (this.x - at.x) * k; this.y = at.y + (this.y - at.y) * k; this.keep(); paint(); },
+  keep() { const m = SIZE / 2 / this.zoom; this.x = Micro.clamp(this.x, m, SIZE - m); this.y = Micro.clamp(this.y, m, SIZE - m); },
+};
+const point = (e) => { const r = field.getBoundingClientRect(), k = SIZE / r.width / look.zoom; return { x: look.x + (e.clientX - r.x - r.width / 2) * k, y: look.y + (e.clientY - r.y - r.height / 2) * k }; };
+let rough = false;
+function paint() {
+  if (!ex) return;
+  const px = Math.round(field.clientWidth * devicePixelRatio) || SIZE;
+  if (field.width !== px) field.width = field.height = px;
+  const k = (px / SIZE) * look.zoom, dark = view === 'polar' || view === 'uv', ppu = Exercise.lens(ex, view)[1];
+  pen.setTransform(1, 0, 0, 1, 0, 0);
+  pen.clearRect(0, 0, px, px);
+  pen.setTransform(k, 0, 0, k, px / 2 - look.x * k, px / 2 - look.y * k);
+  if (mode === 'V') {
+    pen.drawImage(picture('questioned', SIZE / 2, rough), 0, 0, SIZE / 2, SIZE);
+    pen.drawImage(picture(known, SIZE / 2, rough), SIZE / 2, 0, SIZE / 2, SIZE);
+    pen.fillStyle = dark ? '#cfd8d2' : '#111';
+    pen.fillRect(SIZE / 2 - 0.9 / look.zoom, 0, 1.8 / look.zoom, SIZE);
+  } else pen.drawImage(picture('f', SIZE, rough), 0, 0, SIZE, SIZE);
+  // On top, in screen units of which 800 fit in the field.
+  const u = px / SIZE, ink = dark ? '#fff' : '#0d2f66', back = dark ? 'rgb(0 0 0/.65)' : 'rgb(255 255 255/.8)', big = Math.max(1, 520 / field.clientWidth);
+  const spot = (p) => [SIZE / 2 + (p.x - look.x) * look.zoom, SIZE / 2 + (p.y - look.y) * look.zoom];
+  pen.setTransform(u, 0, 0, u, 0, 0);
+  pen.font = `600 ${19 * big}px "Segoe UI",system-ui,sans-serif`; pen.textAlign = 'center'; pen.lineCap = 'round';
+  const label = (text, x, y) => { const w = pen.measureText(text).width + 14; pen.fillStyle = back; pen.fillRect(x - w / 2, y - 20 * big, w, 27 * big); pen.fillStyle = ink; pen.fillText(text, x, y); };
+  const line = (...p) => { for (const [wide, colour] of [[5.5, back], [2.4, ink]]) { pen.lineWidth = wide * big; pen.strokeStyle = colour; pen.beginPath(); p.forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y))); pen.stroke(); } };
+  const nice = [1, 2, 5, 10, 20, 50, 100, 200, 500].filter((n) => n * ppu * look.zoom < 190).pop(), long = nice * ppu * look.zoom;
+  line([SIZE / 2 - long / 2, 742], [SIZE / 2 + long / 2, 742]);
+  label(`${num(nice)} µm`, SIZE / 2, 728);
+  if (look.line) {
+    const p = spot(look.line[0]), q = spot(look.line[1]), d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = [((q[1] - p[1]) / d) * 11, ((p[0] - q[0]) / d) * 11];
+    line(p, q);
+    for (const e of [p, q]) line([e[0] - n[0], e[1] - n[1]], [e[0] + n[0], e[1] + n[1]]);
+    label(`${num(measured, 1)} µm`, (p[0] + q[0]) / 2 + 62 * big, (p[1] + q[1]) / 2 + 6);
+  }
+  if (look.cross && document.activeElement === field) { const [x, y] = spot(look.cross); line([x - 16, y], [x + 16, y]); line([x, y - 16], [x, y + 16]); }
+}
+function measure(from, to) {
+  look.line = [from, to];
+  measured = Math.hypot(to.x - from.x, to.y - from.y) / Exercise.lens(ex, view)[1];
+  $('reading').textContent = `${num(measured, 1)} µm`;
+  paint();
+}
+const ruling = () => $('ruler').checked;
+const fingers = new Map();
+let start0 = null, spread = 0;
+field.onpointerdown = (e) => {
+  field.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, e);
+  if (fingers.size === 2) { const [p, q] = [...fingers.values()]; spread = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); start0 = null; } else if (fingers.size === 1) start0 = point(e);
+  look.cross = null;
+};
+field.onpointermove = (e) => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, e);
+  if (fingers.size === 2) {
+    const [p, q] = [...fingers.values()], now = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY);
+    look.to((look.zoom * now) / (spread || now), point({ clientX: (p.clientX + q.clientX) / 2, clientY: (p.clientY + q.clientY) / 2 }));
+    spread = now;
+  } else if (start0) { const p = point(e); if (ruling()) measure(start0, p); else { look.x += start0.x - p.x; look.y += start0.y - p.y; look.keep(); paint(); } }
+};
+field.onpointerup = field.onpointercancel = (e) => { fingers.delete(e.pointerId); start0 = null; if (measured !== null) renderTask(); };
+field.addEventListener('wheel', (e) => { e.preventDefault(); look.to(look.zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), point(e)); }, { passive: false });
+let from = null; // first point of a measurement with the keyboard
+field.onkeydown = (e) => {
+  const step = (e.shiftKey ? 40 : 5) / look.zoom, move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (move && ruling()) {
+    look.cross ??= { x: look.x, y: look.y };
+    look.cross.x = Micro.clamp(look.cross.x + move[0], 0, SIZE); look.cross.y = Micro.clamp(look.cross.y + move[1], 0, SIZE);
+    if (from) measure(from, { ...look.cross }); else paint();
+  } else if (move) { look.x += move[0]; look.y += move[1]; look.keep(); paint(); }
+  else if (e.key === 'Enter' && ruling()) { look.cross ??= { x: look.x, y: look.y }; if (from) { measure(from, { ...look.cross }); from = null; renderTask(); } else from = { ...look.cross }; paint(); }
+  else if (e.key === '+' || e.key === '=') look.to(look.zoom * 1.3);
+  else if (e.key === '-') look.to(look.zoom / 1.3);
+  else return;
+  e.preventDefault();
+};
+field.onfocus = field.onblur = () => { from = null; paint(); };
+
+function renderBench() {
+  $('views').replaceChildren(...ex.views.map((v) => el('button', { type: 'button', ariaPressed: String(v === view), onclick: () => { view = v; if (v === 'polar' && mode === 'V' && angle === 20) angle = 45; look.all(); measured = null; renderBench(); $('views').querySelector('[aria-pressed=true]').focus(); } }, t('view_' + v))));
+  if (ex.poor) $('views').append(el('span', { className: 'dim' }, t('tooShort')));
+  if (mode === 'H' && !ex.f.root) $('views').append(el('span', { className: 'dim' }, t('noRoot')));
+  $('knownRow').hidden = mode !== 'V';
+  $('knownName').textContent = t('knownOf', { n: known + 1, total: Exercise.KNOWN });
+  $('knownPrev').ariaLabel = t('previous'); $('knownNext').ariaLabel = t('following');
+  $('leftName').textContent = mode === 'V' ? t(ex.kind === 'hair' ? 'questionedHair' : 'questionedFibre') : t('objective', { x: Exercise.lens(ex, view)[0] });
+  $('rightName').textContent = mode === 'V' ? t('knownShort', { n: known + 1 }) : '';
+  $('polarRow').hidden = view !== 'polar';
+  $('stage').value = angle; $('plate').checked = plate;
+  $('stageValue').textContent = `${angle}°`;
+  $('reading').textContent = measured === null ? '' : `${num(measured, 1)} µm`;
+  $('zoomIn').ariaLabel = t('zoomIn'); $('zoomOut').ariaLabel = t('zoomOut');
+  field.classList.toggle('measuring', ruling());
+  field.ariaLabel = `${t(mode === 'V' ? 'fieldBoth' : 'fieldOne')} ${t('view_' + view)}`;
+  if (view === 'polar') drawChart();
+  paint();
+}
+function drawChart() { // the interference colours, to read a retardation from
+  const c = $('chart'), wide = c.clientWidth || 600, max = 2400, g = c.getContext('2d'), k = devicePixelRatio;
+  c.width = wide * k; c.height = 34 * k; g.scale(k, k);
+  Micro.chart(300, max).forEach((rgb, i) => { g.fillStyle = `rgb(${rgb.map(Math.round)})`; g.fillRect((i * wide) / 300, 0, wide / 300 + 1, 16); });
+  g.fillStyle = '#dfe8e0'; g.font = '12px "Segoe UI",system-ui,sans-serif';
+  const step = wide < 420 ? 600 : 300;
+  for (let nm = 0; nm <= max; nm += step) { const x = (nm / max) * wide; g.fillRect(Math.min(x, wide - 1), 16, 1, 4); g.textAlign = nm === 0 ? 'left' : nm === max ? 'right' : 'center'; g.fillText(nm === max ? `${num(nm)} nm` : num(nm), x, 32); }
+}
+let later = 0;
+$('stage').oninput = () => { angle = Number($('stage').value); $('stageValue').textContent = `${angle}°`; if (!later) later = requestAnimationFrame(() => { later = 0; rough = true; paint(); rough = false; }); };
+$('stage').onchange = () => { cancelAnimationFrame(later); later = 0; paint(); };
+$('plate').onchange = () => { plate = $('plate').checked; paint(); };
+$('ruler').checked = true;
+$('ruler').onchange = () => { from = null; renderBench(); };
+$('zoomIn').onclick = () => look.to(look.zoom * 1.4);
+$('zoomOut').onclick = () => look.to(look.zoom / 1.4);
+$('zoomAll').onclick = () => { look.zoom = 1; look.keep(); paint(); };
+const stepKnown = (by) => { known = (known + by + Exercise.KNOWN) % Exercise.KNOWN; look.line = null; measured = null; renderBench(); };
+$('knownPrev').onclick = () => stepKnown(-1);
+$('knownNext').onclick = () => stepKnown(1);
+new ResizeObserver(() => { if (ex) renderBench(); }).observe(field);
+
+// ---------- the form ----------
+const cell = (...kids) => el('div', { className: 'cell' }, ...kids.filter(Boolean));
+const title = (key) => el('h2', {}, t(key));
+const say = (text, className = '') => el('p', { className }, text);
+const verdict = (ok, right, wrong) => say(ok ? right : wrong, ok ? 'good' : 'bad');
+function choices(prefix, keys, given, right, pick, extra = '') {
+  return el('div', { className: `answers ${extra}` }, ...keys.map((k) => el('button', { type: 'button', onclick: () => pick(k), disabled: given !== undefined, className: given === undefined ? '' : k === right ? 'right' : k === given ? 'wrong' : '' }, t(prefix + k))));
+}
+// One question with buttons: name is the key of the answer, and also of the result.
+function question(step, name, prefix, keys, right, why, hint, extra) {
+  const given = a[name];
+  return cell(title('ask_' + name), hint && say(hint, 'dim'), choices(prefix, keys, given, right, (k) => { a[name] = k; a.step = step + 1; record(name, k === right); if (name === 'type' || name === 'group') record(prefix + right, k === right); render(); }, extra),
+    given !== undefined && verdict(given === right, t('right'), t('itIs', { x: t(prefix + right) })), given !== undefined && why && say(why));
+}
+function formH() {
+  const out = [], done = a.step > 0;
+  const input = (id) => el('input', { type: 'number', id, min: 0, max: 400, step: 'any', disabled: done, value: a[id] ?? '', oninput: (e) => { a[id] = e.target.value === '' ? undefined : Number(e.target.value); ratio(); } });
+  const use = (id) => el('button', { type: 'button', disabled: done || measured === null, onclick: () => { a[id] = Math.round(measured * 10) / 10; render(); } }, t('useReading'));
+  const live = el('p', { className: 'dim' }), check = el('button', { type: 'button', className: 'act', onclick: () => { a.index = a.medullaWidth / a.shaftWidth; finish(); } }, t('check'));
+  const value = () => (a.medullaWidth > 0 && a.shaftWidth > 0 ? a.medullaWidth / a.shaftWidth : null);
+  const ratio = () => { const v = value(); live.textContent = v === null ? '' : t('ratio', { v: num(v) }); check.disabled = v === null || v > 1; };
+  const finish = () => { a.step = 1; a.indexRight = Exercise.scoreIndex(ex, a.index); record('index', a.indexRight); render(); };
+  ratio();
+  out.push(cell(title('ask_index'), say(t('indexHow'), 'dim'),
+    el('div', { className: 'widths' }, el('label', { htmlFor: 'medullaWidth' }, t('medullaWidth')), input('medullaWidth'), use('medullaWidth'), el('label', { htmlFor: 'shaftWidth' }, t('shaftWidth')), input('shaftWidth'), use('shaftWidth')), live,
+    !done && el('div', { className: 'row' }, check, el('button', { type: 'button', onclick: () => { a.index = null; finish(); } }, t('noMedulla'))),
+    done && verdict(a.indexRight, t('right'), t('notRight')), done && say(t('medulla_' + (ex.f.medulla.type === 'none' ? 'none' : ex.f.medulla.cover < 0.4 ? 'trace' : ex.f.medulla.cover < 1 ? 'broken' : 'whole'), { v: num(ex.f.medulla.index) }))));
+  if (a.step > 0) out.push(question(1, 'origin', 'o_', ['human', 'animal'], ex.human ? 'human' : 'animal', t(ex.human ? 'why_human' : 'why_animal')));
+  if (a.step > 1) out.push(question(2, 'group', 'g_', ex.human ? Exercise.HUMAN : Exercise.ANIMAL, ex.group, t('why_' + ex.group), t(ex.human ? 'groupHuman' : 'groupAnimal')));
+  if (a.step > 2 && ex.human) out.push(question(3, 'phase', 'r_', ['anagen', 'catagen', 'telogen'], ex.f.root, t('why_' + ex.f.root), t('phaseHow')));
+  return out;
+}
+function formF() {
+  const out = [question(0, 'band', 'b_', ['low', 'middle', 'high'], ex.band, t('bandWhy', { d: num(ex.f.d, 0), dn: num(Math.abs(ex.f.dn), 3), nm: num(Math.abs(ex.f.dn) * ex.f.d * 1000, 0) }), t('bandHow'), 'one')];
+  if (a.step > 0) out.push(question(1, 'sign', 's_', ['positive', 'negative'], ex.sign, t(ex.sign === 'negative' ? 'signWhy_negative' : ex.band === 'high' ? 'signWhy_high' : 'signWhy_positive'), t('signHow')));
+  if (a.step > 1) out.push(question(2, 'type', 'f_', Exercise.FIBRES, ex.f.type, t('why_' + ex.f.type)));
+  return out;
+}
+function formV() {
+  const list = Exercise.FEATURES[ex.kind], done = a.conclusion !== undefined, out = [];
+  const row = (k) => {
+    const given = a.features[k], pick = (value, text) => el('label', {}, el('input', { type: 'radio', name: k, checked: given === value, disabled: done, onchange: () => { a.features[k] = value; } }), el('span', {}, t(text)));
+    const ok = given === undefined ? null : Exercise.scoreFeature(ex, k, given), truth = ex.key[k];
+    return el('div', {}, el('span', {}, t('c_' + k)), el('fieldset', { ariaLabel: t('c_' + k) }, pick(false, 'alike'), pick(true, 'differs')),
+      ...(done && !ex.poor ? [say(truth === null ? t('notScored') : `${given === undefined ? '' : t(ok ? 'right' : 'notRight') + ' '}${t(truth ? 'keyDiffers' : 'keyAlike')}`, truth === null || given === undefined ? 'dim' : ok ? 'good' : 'bad')] : []));
+  };
+  out.push(cell(title(ex.kind === 'hair' ? 'ask_hairs' : 'ask_fibres'), say(t('compareHow'), 'dim'), el('div', { className: 'features' }, ...list.map(row))));
+  out.push(cell(title('ask_conclusion'), choices('k_', ['associated', 'none', 'excluded'], a.conclusion, ex.truth, (k) => {
+    a.conclusion = k;
+    const s = Exercise.scoreConclusion(ex, k);
+    record('conclusion', s === 'right');
+    if (s === 'wrong') record(k === 'associated' ? 'falseLink' : 'falseExclusion', false);
+    for (const [c, d] of Object.entries(a.features)) { const r = Exercise.scoreFeature(ex, c, d); if (r !== null) record('features', r); }
+    render();
+  }, 'one'), done && say(t('v_' + Exercise.scoreConclusion(ex, a.conclusion)), { right: 'good', careful: 'warn', wrong: 'bad' }[Exercise.scoreConclusion(ex, a.conclusion)]),
+  done && say(t(ex.poor ? 'truth_poor' : ex.truth === 'excluded' ? 'truth_excluded' : ex.alike ? 'truth_alike' : 'truth_same', { list: ex.changed.map((c) => t('c_' + c).toLowerCase()).join(', ') })), done && say(t('meaning_' + ex.kind), 'dim')));
+  return out;
+}
+
+function renderResults() {
+  const all = recall('results', {}), rows = ['index', 'origin', 'group', 'phase', 'band', 'sign', 'type', 'features', 'conclusion', ...[...Exercise.HUMAN, ...Exercise.ANIMAL].map((g) => 'g_' + g), ...Exercise.FIBRES.map((f) => 'f_' + f)].filter((k) => all[k]);
+  $('results').replaceChildren(...(rows.length ? rows.map((k) => el('tr', {}, el('th', { scope: 'row' }, t(/^[gf]_/.test(k) ? k : 'n_' + k)), el('td', {}, t('ofTotal', { n: all[k][1], total: all[k][0] })))) : [el('tr', {}, el('td', {}, t('noResults')))]),
+    ...['falseLink', 'falseExclusion'].filter((k) => all[k]).map((k) => el('tr', {}, el('th', { scope: 'row' }, t('n_' + k)), el('td', {}, num(all[k][0])))));
+  $('clear').hidden = !rows.length;
+  showProgress($('results'), rows.filter((k) => !/^[gf]_/.test(k)).map((k) => [...bothNames('n_' + k), all[k][1], all[k][0]])); // the kinds of hair and fibre are in the totals already
+}
+function renderTask() {
+  // The form is built again after every answer: keep the keyboard where it was.
+  const all = () => [...$('task').querySelectorAll('button, input')], held = all().indexOf(document.activeElement);
+  $('task').replaceChildren(...{ H: formH, F: formF, V: formV }[mode]());
+  if (held >= 0) (all().slice(held).find((b) => !b.disabled) ?? $('next')).focus();
+}
+function render() {
+  document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-current', b.dataset.mode === mode));
+  document.querySelectorAll('#levels input').forEach((i) => { i.checked = Number(i.value) === level; });
+  for (const [id, key] of [['how', 'controls'], ['sources', 'sources']]) $(id).replaceChildren(...TEXT[lang][key].map((x) => el('li', {}, ...(Array.isArray(x) ? [el('a', { href: x[1], target: '_blank', rel: 'noreferrer' }, x[0])] : [x]))));
+  $('status').textContent = message ? t(message) : '';
+  if (!ex) return;
+  $('code').value = ex.code;
+  renderBench();
+  renderTask();
+  renderResults();
+}
+document.querySelectorAll('#modes button').forEach((b) => { b.onclick = () => { if (b.dataset.mode !== mode) open(Exercise.newCode(b.dataset.mode, level)); }; });
+document.querySelectorAll('#levels input').forEach((i) => { i.onchange = () => open(Exercise.newCode(mode, Number(i.value))); });
+$('codeForm').onsubmit = (e) => {
+  e.preventDefault();
+  const c = Exercise.parse($('code').value);
+  if (c) open(c.code); else { message = 'badCode'; $('status').textContent = t(message); }
+};
+$('next').onclick = () => { fresh(); $('sheet').scrollTop = 0; };
+start();
+$('clear').onclick = () => { remember('results', {}); renderResults(); };
+fresh();
+</script>
+</body>
+</html>
