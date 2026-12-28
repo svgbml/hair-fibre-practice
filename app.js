@@ -222,6 +222,7 @@ function renderResults() {
   $('results').replaceChildren(...(rows.length ? rows.map((k) => el('tr', {}, el('th', { scope: 'row' }, t(/^[gf]_/.test(k) ? k : 'n_' + k)), el('td', {}, t('ofTotal', { n: all[k][1], total: all[k][0] })))) : [el('tr', {}, el('td', {}, t('noResults')))]),
     ...['falseLink', 'falseExclusion'].filter((k) => all[k]).map((k) => el('tr', {}, el('th', { scope: 'row' }, t('n_' + k)), el('td', {}, num(all[k][0])))));
   $('clear').hidden = !rows.length;
+  showProgress($('results'), rows.filter((k) => !/^[gf]_/.test(k)).map((k) => [...bothNames('n_' + k), all[k][1], all[k][0]])); // the kinds of hair and fibre are in the totals already
 }
 function renderTask() {
   // The form is built again after every answer: keep the keyboard where it was.
