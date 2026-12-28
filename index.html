@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP -->
+<title>Haren en Vezels Oefenen</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<header>
+  <h1 data-t="app"></h1>
+  <nav id="modes">
+    <button type="button" data-mode="H" data-t="modeH"></button>
+    <button type="button" data-mode="F" data-t="modeF"></button>
+    <button type="button" data-mode="V" data-t="modeV"></button>
+  </nav>
+  <div class="end">
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+  </div>
+</header>
+<main>
+  <section id="bench">
+    <div id="eyepiece">
+      <canvas id="field" tabindex="0" role="img"></canvas>
+      <span id="leftName" class="name"></span><span id="rightName" class="name"></span>
+    </div>
+    <div id="controls">
+      <div id="views" class="group" role="group"></div>
+      <div id="knownRow" class="row"><button type="button" id="knownPrev">‹</button><span id="knownName" role="status"></span><button type="button" id="knownNext">›</button></div>
+      <div id="polarRow">
+        <label for="stage" data-t="stage"></label><input type="range" id="stage" min="0" max="90" step="1"><output id="stageValue"></output>
+        <label class="check"><input type="checkbox" id="plate"><span data-t="plate"></span></label>
+        <canvas id="chart" height="34"></canvas><span class="dim" data-t="chartName"></span>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="ruler"><span data-t="ruler"></span></label>
+        <output id="reading" role="status"></output>
+        <span class="push"></span>
+        <div class="zoom"><button type="button" id="zoomOut">−</button><button type="button" id="zoomIn">+</button><button type="button" id="zoomAll" data-t="whole"></button></div>
+      </div>
+    </div>
+  </section>
+  <section id="sheet">
+    <div class="cell setup">
+      <fieldset id="levels"><legend data-t="level"></legend>
+        <label><input type="radio" name="level" value="1"><span data-t="level_1"></span></label>
+        <label><input type="radio" name="level" value="2"><span data-t="level_2"></span></label>
+        <label><input type="radio" name="level" value="3"><span data-t="level_3"></span></label>
+      </fieldset>
+      <form id="codeForm"><label for="code" data-t="code"></label><input type="text" id="code" autocomplete="off" spellcheck="false" maxlength="9"><button data-t="openCode"></button></form>
+    </div>
+    <div id="task"></div>
+    <p id="status" role="status"></p>
+    <button type="button" id="next" class="act" data-t="next"></button>
+  </section>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <h3 data-t="controlsTitle"></h3><ul id="how"></ul>
+  <h3 data-t="resultsTitle"></h3>
+  <table id="results"></table>
+  <button type="button" id="clear" data-t="clear"></button>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <h3 data-t="sourcesTitle"></h3><ul id="sources"></ul>
+  <h3><label for="theme" data-t="theme"></label></h3><select id="theme"></select>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+<script src="tool.js"></script>
+<script src="kit-text.js"></script>
+<script src="kit.js"></script>
+<script src="micro.js"></script>
+<script src="exercise.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

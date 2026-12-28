@@ -1,0 +1,106 @@
+/* A comparison microscope: pale green instrument enamel, a dark well around the eyepiece, cobalt from the daylight filter. */
+:root { color-scheme:light dark;
+  --enamel:light-dark(#dfe6dc,#1c2420); --plate:light-dark(#f7f9f4,#26302b); --well:light-dark(#26332d,#0f1512); --well-ink:#dfe8e0; --well-line:#4d6056;
+  --ink:light-dark(#17231d,#e6ede7); --dim:light-dark(#52625a,#a5b5ab); --line:light-dark(#b4c2b6,#45534b);
+  --act:light-dark(#1c55a5,#8fb8f5); --act-ink:light-dark(#fff,#0f1d33); --wash:light-dark(#e3ecf8,#2a3a50);
+  --good:light-dark(#0b6b3a,#7bd9a2); --bad:light-dark(#b1262a,#ff9f9a); --warn:light-dark(#8a4b00,#f2bd6c);
+  --head:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; min-height:100dvh; display:flex; flex-direction:column; background:var(--enamel); color:var(--ink); font:16px/1.45 "Segoe UI",system-ui,sans-serif }
+h1, h2, h3, legend, nav button { font-family:var(--head) }
+h1, h2, h3, p { margin:0 }
+h1 { font-size:1.35rem; font-weight:600 }
+h2 { font-size:1.25rem; font-weight:600; line-height:1.2 }
+h3 { font-size:1.1rem; font-weight:600; margin:1.2rem 0 .3rem }
+a { color:var(--act) }
+button, select, input[type=text], input[type=number] { font:inherit; min-height:44px; padding:.3rem .8rem; border:1px solid var(--dim); border-radius:6px; background:var(--plate); color:var(--ink) }
+button, select { cursor:pointer }
+button:hover:not(:disabled) { background:var(--wash); border-color:var(--act) }
+button:disabled { cursor:default; color:var(--dim) }
+.act { background:var(--act); color:var(--act-ink); border-color:var(--act); font-weight:600 }
+.act:hover:not(:disabled) { background:var(--ink); color:var(--plate) }
+.act:disabled { opacity:.5; color:var(--act-ink) }
+:focus-visible { outline:3px solid var(--act); outline-offset:2px }
+.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.push { flex:1 }
+.dim { color:var(--dim) }
+.good { color:var(--good) } .bad { color:var(--bad) } .warn { color:var(--warn) }
+.good, .bad, .warn { font-weight:600 }
+.check { display:inline-flex; gap:.5rem; align-items:center; min-height:44px; cursor:pointer }
+.check input { width:20px; height:20px; accent-color:var(--act) }
+
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.5rem 1rem; background:var(--wash) }
+#update p { flex:1 1 18rem }
+header { display:flex; flex-wrap:wrap; gap:.4rem 1.6rem; align-items:center; padding:.5rem 1rem }
+header .end { margin-left:auto; display:flex; gap:.4rem }
+nav { display:flex; gap:.3rem }
+nav button { font-size:1.05rem; background:transparent; border-color:transparent }
+nav button[aria-current=true] { background:var(--plate); border-color:var(--line); font-weight:600 }
+
+main { flex:1; display:grid; min-height:0 }
+#bench { --plate:#1a2520; --ink:var(--well-ink); --dim:#a9bbb0; --act:#8fb8f5; --act-ink:#0f1d33; --wash:#2c3d4c; background:var(--well); color:var(--well-ink); display:flex; flex-direction:column; min-width:0; min-height:0; color-scheme:dark }
+#eyepiece { position:relative; flex:1; min-height:0; display:grid; place-items:center; padding:.6rem }
+#field { display:block; border-radius:50%; background:#000; touch-action:none; cursor:grab; aspect-ratio:1 }
+#field.measuring { cursor:crosshair }
+.name { position:absolute; top:.6rem; max-width:26%; font-weight:600; line-height:1.25 }
+#leftName { left:.9rem } #rightName { right:.9rem; text-align:right }
+#controls { padding:.5rem .9rem .7rem; display:grid; gap:.4rem; border-top:1px solid var(--well-line) }
+.group { display:flex; flex-wrap:wrap; gap:.3rem }
+.group button[aria-pressed=true] { background:var(--act); border-color:var(--act); color:var(--act-ink); font-weight:600 }
+.zoom { display:flex; gap:.4rem }
+#polarRow { display:flex; flex-wrap:wrap; gap:.3rem .8rem; align-items:center }
+#stage { flex:1 1 8rem; min-width:6rem; min-height:44px; accent-color:var(--act) }
+#stageValue { min-width:2.6rem }
+#chart { width:100%; height:34px; display:block }
+#reading { font-weight:600; font-variant-numeric:tabular-nums }
+
+#sheet { display:flex; flex-direction:column; min-width:0; background:var(--plate); overflow-y:auto }
+.cell { padding:.8rem 1rem; border-bottom:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem }
+fieldset { border:0; margin:0; padding:0; display:flex; min-width:0 }
+legend { color:var(--dim); padding:0 0 .2rem }
+fieldset label { flex:1; position:relative; text-align:center; cursor:pointer }
+fieldset input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer }
+fieldset span { display:grid; place-content:center; min-height:44px; padding:0 .4rem; border:1px solid var(--dim); margin-left:-1px }
+fieldset input:checked + span { background:var(--act); color:var(--act-ink); border-color:var(--act) }
+fieldset input:focus-visible + span { outline:3px solid var(--act); outline-offset:2px; position:relative; z-index:1 }
+#codeForm { display:flex; gap:.5rem; align-items:center }
+#codeForm input { flex:1; min-width:0 }
+.answers { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:.4rem }
+.answers button { text-align:left }
+.answers .right { border:2px solid var(--good); color:var(--good); font-weight:600 }
+.answers .wrong { border:2px solid var(--bad); color:var(--bad); text-decoration:line-through }
+.answers.one { grid-template-columns:1fr }
+.widths { display:grid; grid-template-columns:auto minmax(4rem,1fr) auto; gap:.4rem .6rem; align-items:center }
+.widths input { width:100% }
+.features { display:grid; gap:.3rem }
+.features > div { display:grid; grid-template-columns:1fr auto; align-items:center; gap:.2rem .6rem }
+.features > div > p { grid-column:1/-1; margin-bottom:.4rem }
+.features fieldset span { padding:0 .6rem }
+#status { padding:.5rem 1rem; color:var(--warn) }
+#status:empty { display:none }
+#next { margin:.8rem 1rem 1rem }
+
+dialog { width:min(44rem,calc(100vw - 1.5rem)); max-height:88dvh; border:1px solid var(--line); border-radius:8px; background:var(--plate); color:var(--ink); padding:1.2rem 1.4rem }
+dialog::backdrop { background:rgb(10 20 15/.55) }
+dialog ul { margin:0; padding-left:1.2rem; display:grid; gap:.3rem }
+dialog form { margin-top:1.2rem }
+#results th { text-align:left; font-weight:400; padding:.15rem 1.2rem .15rem 0 }
+#results td { font-variant-numeric:tabular-nums }
+
+@media (min-width:900px) {
+  body { height:100dvh }
+  main { grid-template-columns:minmax(0,1fr) 25rem }
+  #eyepiece { container-type:size }
+  #field { width:min(100cqw,100cqh) }
+}
+@media (max-width:899px) {
+  header .end { margin-left:0 }
+  nav button { padding:.3rem .6rem }
+  #eyepiece { padding:2.6rem .4rem .4rem }
+  #field { width:min(100%,34rem) }
+  .name { max-width:46% }
+  #controls .row button { padding:.3rem .65rem }
+}
