@@ -45,7 +45,7 @@ Alles gebeurt op je eigen apparaat; ook je resultaten blijven daar. Het programm
 
 ## Bronnen
 
-- FBI (1977), [Microscopy of Hairs](https://www.ojp.gov/pdffiles1/Digitization/78957NCJRS.pdf); FBI (2004), [Microscopy of Hair, Part II: Animal Hairs](https://corpora.tika.apache.org/base/docs/govdocs1/642/642644.html); Deedrick (2000), [Hair Evidence](https://www.lkouniv.ac.in/site/writereaddata/siteContent/202004131508037738gaurav_mishra_anthro_Fbi_hair_analysis.pdf)
+- FBI (1977), [Microscopy of Hairs](https://www.ojp.gov/pdffiles1/Digitization/78957NCJRS.pdf); FBI (2004), Microscopy of Hair, Part II: Animal Hairs (NCJ 218689, niet meer online gevonden); Deedrick (2000), [Hair Evidence](https://www.lkouniv.ac.in/site/writereaddata/siteContent/202004131508037738gaurav_mishra_anthro_Fbi_hair_analysis.pdf)
 - Houck en Budowle (2002), [Correlation of Microscopic and Mitochondrial DNA Hair Comparisons](https://ojp.gov/ncjrs/virtual-library/abstracts/correlation-microscopic-and-mitochondrial-dna-hair-comparisons)
 - FBI (2024), [Forensic Fiber Examinations](https://fbilabqsd.fbi.gov/file-repository/trace-evidence/hrfbr-405-07-forensic-fiber-examinations.pdf); SWGMAT (2011), [Microscopy of Textile Fibers](https://www.asteetrace.org/static/images/pdf/04%20Microscopy%20Chapter%20(2011%20Update).pdf)
 - Dubbele breking: [Society of Dyers and Colourists](https://sdc.org.uk/wp-content/uploads/2026/01/Optical-Properties-of-Fibres_SDCPhysioChemCol-2.pdf) en [Textile Study Center](https://textilestudycenter.com/fiber-birefringence/)
